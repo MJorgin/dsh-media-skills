@@ -15,7 +15,9 @@ for (const key of Object.keys(process.env)) if (key.endsWith('_API_KEY')) delete
 process.env.SILICONFLOW_API_KEY = 'sample-test'
 const { createMediaHandler } = await import(pathToFileURL(join(app, 'index.js')))
 const handler = createMediaHandler({ workspaceRoot: () => workspace })
-const sample = join(app, 'examples/vision-test-card.png')
+// Keep the import fixture in the test checkout so the panel can also run
+// directly from an installed npm package without bundling test images.
+const sample = fileURLToPath(new URL('../../examples/vision-test-card.png', import.meta.url))
 const names = ['fox-forest', 'ink-landscape', 'cyberpunk', 'cozy-room', 'cat-astronaut', 'laptop-poster']
 const works = names.map((key, i) => ({
   id: String(i),
