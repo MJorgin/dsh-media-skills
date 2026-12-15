@@ -16,45 +16,59 @@ Generate images, revisit your work, and ask your agent to review a screenshot.
 
 ## One plugin, three ways to work
 
-| What you want | Where to start | What it needs |
-| --- | --- | --- |
-| Generate an image | **Images → Generate** in the sidebar | Desktop 0.2.1+; a provider. Flux via Pollinations is configured as keyless. |
-| Find or reuse a result | **Images → Works** | The page stores up to 60 recent entries in local storage |
-| Describe or inspect an image | Ask for `vision-review`, or use a compatible image model in chat | A configured vision provider for the skill, or an image-capable chat model for native attachments |
-
-The sidebar page and `media-tools` use the same [generation script](skills/media-tools/scripts/generate.py). `vision-review` is a separate [image review skill](skills/vision-review/SKILL.md).
+| Task | Where to start |
+| --- | --- |
+| Generate | **Images → Choose model** in the bottom bar. Select Doubao CLI, SD WebUI or a configured provider. |
+| Import and reuse | **+** adds a local file. **My images** holds the 60 most recent entries. |
+| Review an image | Ask for [vision-review](skills/vision-review/SKILL.md) or use a chat model with image input. |
 
 ## Quick start
 
-1. In DeepSeek Harness Desktop, open **Plugins → Add plugin**, enter `dsh-media-skills`, and install it. Or use the desktop profile:
+The screenshots show the GitHub version. The npm release may be older. Install the GitHub version into the desktop profile and restart DeepSeek Harness Desktop (0.2.1+).
 
-   ```sh
-   dsh plugin --profile desktop add dsh-media-skills
-   ```
+```sh
+dsh plugin --profile desktop add github:MJorgin/dsh-media-skills
+```
 
-2. Restart DSH. On Desktop 0.2.1+, open **Images** in the sidebar.
-3. Enter a prompt, select **Flux** (Pollinations), and generate. This path does not require a key; availability, image size and rate limits depend on the provider.
-4. Open **Works** to revisit a result. To use another provider, configure it under **Image key**.
+For a published release, use **Plugins → Add plugin** and enter `dsh-media-skills`.
 
-The two skills are registered with the plugin. Image review through `vision-review` requires a configured vision provider; a keyless image-generation option does **not** automatically supply image understanding.
+1. Open **Images** in the sidebar. Click **Choose model** or the current model name next to the send arrow.
+2. Select **Doubao CLI**, or open **Image settings → Doubao CLI → Select**. For setup, see below.
+3. Enter a description or open an **Inspiration** example and choose **Use prompt**. Select an aspect ratio and press **⌘/Ctrl + Enter** or the blue arrow. Enter alone inserts a line break.
+4. **My images** shows the pending job and then the result. Open an image to copy the prompt, reuse settings, download or delete it. Use ←/→ to browse and Esc to close.
 
-> **First run:** this repository does not control third-party availability or pricing. If Flux is unavailable, check the provider status or configure another supported provider.
+<img src="docs/screenshots/panel-works.png" alt="My images with Doubao CLI selected in the model menu" width="100%">
 
 ## The Images page
 
-<img src="docs/screenshots/panel-generate.png" alt="Illustrative layout of the image generation page" width="100%">
+<img src="docs/screenshots/panel-generate.png" alt="Inspiration with six bundled examples and a bottom prompt bar" width="100%">
 
-*Interface illustration. The sample picture is a placeholder, not a generated result; the actual page and available models can differ.*
+Screenshots use the [bundled examples](examples/README.md). Your own gallery is separate. **+** copies a PNG, JPEG or WebP file up to 20 MiB into your workspace. You can add a prompt. Importing never sends the file to a generation service.
 
-Choose a prompt, model, aspect ratio and canvas size. The result card shows the image and its settings. The page also has a **Works** tab for revisiting images, copying prompts, reusing settings and deleting files.
+### Doubao CLI
 
-<img src="docs/screenshots/panel-works.png" alt="Illustrative layout of the Works gallery and selected image details" width="100%">
+Install the [official npm package](https://www.npmjs.com/package/@bytedance/doubao-cli) and sign in once in a terminal.
 
-*Gallery illustration with placeholder images.*
+```sh
+npm install -g @bytedance/doubao-cli
+doubao login
+doubao auth status --verify
+```
 
-**Generated examples** from the repository. Prompts and provider details: [examples](examples/README.md).
+On macOS and Linux, the panel checks for the npm launcher and Node in `~/.local/bin`, `~/.npm-global/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. Refresh Image settings after installation. The desktop app login and the CLI login can differ.
 
-<img src="examples/generated/fox-forest.jpg" alt="Watercolor fox in an autumn forest" width="40%"> <img src="examples/generated/cat-astronaut.jpg" alt="Cat wearing an astronaut helmet" width="40%">
+The prompt goes to Doubao under the local CLI account. No separate API key is needed. Access and prices depend on that account. Aspect ratio is a request, and Doubao chooses the final dimensions. The plugin uses a fresh temporary directory and `ask_always`, passes the description on stdin and never answers approval prompts. The CLI is a general-purpose agent. Use trusted prompts. The plugin downloads only a single HTTPS image from allowlisted Doubao CDN hosts, checking redirects. A missing link or unexpected host stops the job.
+
+### Other ways to generate
+
+| Choice | Setup and cost |
+| --- | --- |
+| **SD WebUI** | Run a trusted [local WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API) with a model and `--api`. The plugin posts only to `127.0.0.1:7860/sdapi/v1/txt2img`. No cloud API fee for local inference. Model downloads, hardware and electricity are your responsibility. |
+| **Cloudflare Workers AI** | Under **Image settings → Add a custom provider**, use the full [Flux Schnell endpoint](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/) with your account ID and a scoped API token. The [Free plan](https://developers.cloudflare.com/workers-ai/platform/pricing/) has a daily allocation. Paid plans can incur overages. |
+| **SenseNova, SiliconFlow or a custom endpoint** | Set up your own credentials. The [generation script](skills/media-tools/scripts/generate.py) handles these providers. Compatible models expose canvas sizes up to 4K. |
+| **Pollinations** | The legacy endpoint remains selectable. [Anonymous requests may only serve cached images](https://github.com/pollinations/pollinations/blob/main/.claude/skills/pollinations-api/SKILL.md). |
+
+The panel remembers your selection and never retries on another provider. Check account limits before generating. If a job times out, check the provider's history before retrying.
 
 ## Image review
 
@@ -64,10 +78,9 @@ Native chat attachments are a separate DSH feature: the **currently selected mod
 
 ## Privacy & providers
 
-- The plugin does not bundle API keys. Panel-managed keys are stored locally in `~/.dsh/secrets/media-tools.env`; the code requests file mode `600` where supported.
-- The prompt and relevant request parameters go to the provider you select. Image review sends the image to the configured vision provider. Custom endpoints are chosen by you.
-- Generated files are saved in the local workspace. The page keeps up to 60 recent entries in local storage. Deleting an entry attempts to delete its file; if file deletion fails, the entry is still removed and the file can remain. Provider data-handling rules still apply.
-- Free tiers, limits, watermarks, models and terms can change. Consult the provider before sending sensitive content or depending on a free service.
+- Preset keys are stored in `~/.dsh/secrets/media-tools.env`. Custom endpoints and their keys use `~/.dsh/media-desk.json`. These are local plaintext files with mode `600` requested. Keep them out of version control.
+- Only use endpoints you trust. Re-enter the key when changing a custom address. Image review sends the file to your configured vision provider.
+- Files live in `uploads/media` in the workspace. The panel keeps recent entries and prompts in local storage. Confirmed deletion removes the workspace file and its entry. An imported file's original is untouched.
 
 Details: [generation skill](skills/media-tools/SKILL.md) · [vision setup](docs/SETUP_VISION_EN.md) · [ModLens coexistence](docs/COMPARE_MODLENS.md).
 
@@ -92,4 +105,6 @@ Requires Node.js 22.19+ and Python 3.9+; image review uses Pillow. Run the repos
 npm test
 ```
 
-The package contains `client.js`, `index.js`, the DSH bundle manifest and the two skill directories. [Examples](examples/README.md) · [Issues](https://github.com/MJorgin/dsh-media-skills/issues) · [MIT license](LICENSE)
+To exercise the panel with local fixtures and an installed copy of Chrome, run `npm ci --prefix tests/browser` and `npm test --prefix tests/browser`. Real generation is disabled in that test. Screenshots are written to a temporary folder.
+
+The package includes `client.js`, `index.js`, `desktop.js`, the bundle manifest, six examples and both skills. [Examples](examples/README.md) · [Issues](https://github.com/MJorgin/dsh-media-skills/issues) · [MIT license](LICENSE)

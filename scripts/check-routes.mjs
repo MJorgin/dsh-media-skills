@@ -8,16 +8,17 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMediaHandler } from '../index.js'
 
+const pngFixture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a7sAAAAASUVORK5CYII=', 'base64')
 const HOST = '127.0.0.1:49166'
 
 /** Run one request through the handler and collect the response. */
 function call(handler, { method = 'GET', url = '/', body, headers = {} } = {}) {
-  const chunks = body === undefined ? [] : [Buffer.from(JSON.stringify(body))]
+  const chunks = body === undefined ? [] : [Buffer.isBuffer(body) ? body : Buffer.from(JSON.stringify(body))]
   const req = {
     method,
     url,
@@ -130,4 +131,52 @@ test('an unknown route is a 404, not a crash', async () => {
     const out = await call(handler, { url: '/media/nope' })
     assert.equal(out.status, 404)
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('inspiration serves only the six packaged examples', async () => {
+  const handler = createMediaHandler()
+  for (const id of ['cat-astronaut', 'cozy-room', 'cyberpunk', 'fox-forest', 'ink-landscape', 'laptop-poster']) {
+    const result = await call(handler, { url: '/media/example?id=' + id })
+    assert.equal(result.status, 200)
+    assert.equal(result.headers['content-type'], 'image/jpeg')
+    assert.ok(result.body.length > 100)
+  }
+  assert.equal((await call(handler, { url: '/media/example?id=..%2F..%2Findex' })).status, 404)
+})
+
+test('local images keep their bytes and get unique names inside the workspace', async (t) => {
+  const { root, dir } = workspace()
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const handler = createMediaHandler({ workspaceRoot: () => root })
+  for (const [ext, type, body] of [
+    ['png', 'image/png', pngFixture],
+    ['jpg', 'image/jpeg', readFileSync(new URL('../examples/generated/fox-forest.jpg', import.meta.url))],
+    ['webp', 'image/webp', Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64')],
+  ]) {
+    const upload = async () => {
+      const res = await call(handler, { method: 'POST', url: '/media/import?name=../../bad', body, headers: { 'content-type': type } })
+      assert.equal(res.status, 200, type)
+      const { file } = JSON.parse(res.body)
+      assert.ok(file.startsWith(dir + '/') && file.endsWith('.' + ext))
+      assert.deepEqual(readFileSync(file), body)
+      return file
+    }
+    const first = await upload()
+    assert.notEqual(await upload(), first)
+  }
+})
+
+test('oversized, cross-site and mislabeled imports never write a file', async (t) => {
+  const { root, dir } = workspace()
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const handler = createMediaHandler({ workspaceRoot: () => root })
+  const upload = (body, extra) => call(handler, { method: 'POST', url: '/media/import', body, headers: { 'content-type': 'image/png', ...extra } })
+  const png = pngFixture
+  assert.equal((await upload(png, { origin: 'https://other.example' })).status, 403)
+  assert.equal((await upload(png, { 'content-type': 'image/jpeg' })).status, 415)
+  assert.equal((await upload(png.subarray(0, -12))).status, 415)
+  assert.equal((await upload(Buffer.from('<svg/>'))).status, 415)
+  assert.equal((await upload(png, { 'content-length': '99999999' })).status, 413)
+  assert.equal((await upload(Buffer.alloc(20 * 1024 * 1024 + 1))).status, 413)
+  assert.equal(readdirSync(dir).length, 1)
 })

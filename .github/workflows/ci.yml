@@ -13,14 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Validate DSH bundle manifest
-        run: node scripts/check-dsh-manifest.mjs
-      - name: Validate runtime provider lifecycle
-        run: node scripts/check-dsh-bundle.mjs
-      - name: Validate README links and anchors
-        run: node scripts/check-docs-links.mjs
-      - name: Validate JavaScript syntax
-        run: node --check index.js
+      - name: Check the bundle, documentation, routes and generators
+        run: npm run check:node
 
   skill-scripts:
     runs-on: ubuntu-latest
