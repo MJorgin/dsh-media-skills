@@ -25,20 +25,24 @@ window.__ModuleLoader__.load({
     const PICK_KEY = 'dsh-media-skills.pick'
     const PANEL_ID = 'media-desk'
     const NS = 'mediaDesk'
-    const TABS = ['generate', 'works', 'keys']
     // Both baseline locales live here: the panel is the same page in either
     // language, so a switch re-renders it through the host's locale service.
     const COPY = {
       zh: {
-        panel: '图像', title: '图像', subtitle: '生成图片，回看作品',
-        'tab.generate': '生成', 'tab.works': '作品', 'tab.keys': '生图 Key',
-        'quota.left': '今日还剩 {n} 张', 'quota.none': '今日配额已用完',
+        panel: '图像', title: '图像', 'tab.ideas': '灵感', 'tab.works': '我的图像', 'tab.keys': '生图设置',
+        canvas: '画幅', resolution: '分辨率', try: '用这个提示词', browse: '浏览灵感',
+        import: '导入本地图片', 'import.prompt': '记录这张图的提示词（可选）', 'import.save': '导入我的图像',
+        'import.invalid': '请选择 20 MB 以内、能正常打开的 PNG、JPEG 或 WebP 图片。', imported: '本地导入',
+        'import.restart': '导入接口尚未加载，请重启 DSH 后再试。',
+        'copy.error': '复制失败', download: '下载原图', missing: '图片不可用', prev: '上一张', next: '下一张',
+        'model.changed': '原模型不可用，请重新选择。',
+        choose: '选用', chosen: '使用中', refresh: '刷新',
+        'cli.setup': '安装官方 CLI 并登录后，点击刷新。', 'cli.account': '使用本机 CLI 登录的豆包账号，提示词会发送给豆包。额度以账号为准。',
+        'local.setup': '通过 127.0.0.1:7860 调用已启用 --api 的本地 SD WebUI。', 'legacy': '旧接口可能只能读取缓存。',
         'state.reading': '读取中…', 'state.offline': '无法连接',
-        'spec.providerDefault': '服务商默认',
-        'key.shield': 'Key 只写进本机 ~/.dsh/secrets/media-tools.env（权限 600），不会上传，也不会用于生成以外的用途。',
-        'key.keyless': '免 Key', 'key.configured': '已配置 {hint}', 'key.missing': '未配置',
+        'key.shield': 'Key 保存在本机。请只配置你信任的服务商。',
+        'key.keyless': '无 Key', 'key.configured': '已配置 {hint}', 'key.missing': '未配置',
         'label.baseUrl': '地址', 'label.model': '模型', 'label.name': '名称',
-        'key.keylessNote': '这个提供方不需要 Key，地址和模型填好就能直接用。',
         'key.keep': 'API Key（留空表示不改）', 'key.label': 'API Key', 'key.placeholder': '粘贴你的 Key',
         'key.show': '显示', 'key.hide': '隐藏',
         'docs.site': '官网 ↗', 'docs.get': '获取 Key ↗',
@@ -47,33 +51,32 @@ window.__ModuleLoader__.load({
         'custom.namePlaceholder': '例如 即梦 / 可灵', 'custom.modelPlaceholder': '模型 ID',
         'key.optional': 'API Key（服务不需要就留空）', 'key.optionalPlaceholder': '没有就留空',
         cancel: '取消', add: '添加', 'custom.add': '＋ 添加自定义提供方',
-        'size.auto': '由服务商决定', 'model.unknown': '未知模型',
         'tier.ceiling': '该模型最高 {n}px', 'tier.edge': '{n}px 长边',
         generate: '生成', 'generate.running': '生成中…',
-        hint: '⌘⏎ 直接生成。结果只写进本机工作区，不会上传。',
-        'placeholder.prompt': '描述你想要的画面，比如「雨夜街角，霓虹倒影，35mm 电影感」',
+        'placeholder.prompt': '描述新图像',
         'error.title': '生成失败。', retry: '重试',
-        'empty.works': '暂无作品。', 'empty.works.body': '生成过的图片会按时间排列在这里。',
-        'empty.generate.body': '生成的第一张会出现在这里，可以随时回来复用它的参数。',
-        'go.generate': '去生成', 'work.defaultSize': '默认',
-        'zoom.open': '在新标签页打开', 'zoom.close': '关闭',
+        'empty.works': '还没有图像', 'empty.works.body': '在下方输入描述，或通过「＋」导入本地图片。',
+        'zoom.close': '关闭',
         'action.reuse': '复用参数', 'action.copy': '复制提示词', 'action.copied': '已复制',
         'action.open': '打开原图', 'action.delete': '删除', 'action.confirmDelete': '确认删除',
-        'action.inWorks': '在作品里看', 'action.openTab': '在新标签页打开原图', 'action.zoom': '放大看',
-        'model.notConfigured': '未配置模型', 'provider.pickFirst': '先去「生图 Key」配一个',
-        'note.busy': '一般十几秒，慢的时候会久一点。',
-        'ratio.smart': '智能', 'detail.title': '选一张看细节。', 'detail.body': '点左边的任意一张。',
+        'model.notConfigured': '选择模型',
+        'ratio.smart': '智能',
       },
       en: {
-        panel: 'Images', title: 'Images', subtitle: 'Make pictures, keep them in one place',
-        'tab.generate': 'Generate', 'tab.works': 'Works', 'tab.keys': 'Image key',
-        'quota.left': '{n} left today', 'quota.none': 'Out of quota for today',
+        panel: 'Images', title: 'Images', 'tab.ideas': 'Inspiration', 'tab.works': 'My images', 'tab.keys': 'Image settings',
+        canvas: 'Aspect ratio', resolution: 'Resolution', try: 'Use prompt', browse: 'Browse inspiration',
+        import: 'Import a local image', 'import.prompt': 'Original prompt (optional)', 'import.save': 'Add to My images',
+        'import.invalid': 'Choose a readable PNG, JPEG or WebP image up to 20 MB.', imported: 'Local import',
+        'import.restart': 'The import service is unavailable. Restart DSH and try again.',
+        'copy.error': 'Copy failed', download: 'Download original', missing: 'Image unavailable', prev: 'Previous', next: 'Next',
+        'model.changed': 'Original model unavailable. Select another model.',
+        choose: 'Select', chosen: 'Selected', refresh: 'Refresh',
+        'cli.setup': 'Install the official CLI, sign in and refresh.', 'cli.account': 'Uses the CLI account on this device. Prompts go to Doubao. Account limits apply.',
+        'local.setup': 'Requires local SD WebUI with --api at 127.0.0.1:7860.', 'legacy': 'Legacy endpoint may only serve cached images.',
         'state.reading': 'Loading…', 'state.offline': 'Not connected',
-        'spec.providerDefault': 'provider default',
-        'key.shield': 'Keys are written only to ~/.dsh/secrets/media-tools.env (mode 600) on this machine. They are never uploaded, and never used for anything but generating.',
+        'key.shield': 'Keys are stored locally. Only configure providers you trust.',
         'key.keyless': 'No key', 'key.configured': 'Configured {hint}', 'key.missing': 'Not configured',
         'label.baseUrl': 'Endpoint', 'label.model': 'Model', 'label.name': 'Name',
-        'key.keylessNote': 'This provider needs no key — set the endpoint and model, and you are done.',
         'key.keep': 'API Key (leave empty to keep the current one)', 'key.label': 'API Key',
         'key.placeholder': 'Paste your key',
         'key.show': 'Show', 'key.hide': 'Hide',
@@ -84,22 +87,16 @@ window.__ModuleLoader__.load({
         'key.optional': 'API Key (leave empty if the service needs none)',
         'key.optionalPlaceholder': 'Leave empty if none',
         cancel: 'Cancel', add: 'Add', 'custom.add': '＋ Add a custom provider',
-        'size.auto': 'Set by the provider', 'model.unknown': 'Unknown model',
         'tier.ceiling': 'This model tops out at {n}px', 'tier.edge': '{n}px long edge',
         generate: 'Generate', 'generate.running': 'Generating…',
-        hint: '⌘⏎ generates. Images only land in your local workspace — nothing is uploaded.',
-        'placeholder.prompt': 'Describe the picture, e.g. "a rainy street corner, neon reflections, 35mm film look"',
+        'placeholder.prompt': 'Describe a new image',
         'error.title': 'Generation failed.', retry: 'Retry',
-        'empty.works': 'No works yet.', 'empty.works.body': 'Generated images will be listed here, newest first.',
-        'empty.generate.body': 'Your first image will land here — you can reuse its settings any time.',
-        'go.generate': 'Start generating', 'work.defaultSize': 'default',
-        'zoom.open': 'Open in a new tab', 'zoom.close': 'Close',
+        'empty.works': 'No images yet', 'empty.works.body': 'Describe an image below or use + to import one.',
+        'zoom.close': 'Close',
         'action.reuse': 'Reuse settings', 'action.copy': 'Copy prompt', 'action.copied': 'Copied',
         'action.open': 'Open original', 'action.delete': 'Delete', 'action.confirmDelete': 'Confirm delete',
-        'action.inWorks': 'See in Works', 'action.openTab': 'Open the original in a new tab', 'action.zoom': 'Zoom in',
-        'model.notConfigured': 'No model configured', 'provider.pickFirst': 'Set one up in Image key first',
-        'note.busy': 'Usually ten seconds or so; sometimes slower.',
-        'ratio.smart': 'Auto', 'detail.title': 'Pick one to see it here.', 'detail.body': 'Any picture on the left.',
+        'model.notConfigured': 'Choose model',
+        'ratio.smart': 'Auto',
       },
     }
     // Replaced by the host-bound translate() once apply() sees the locale
@@ -130,88 +127,188 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .dshm-page {
-  height: 100%; overflow: auto; box-sizing: border-box;
-  padding: calc(var(--dsh-frame-top-clearance, 48px) + 20px) 40px 40px;
-  color: var(--dsw-alias-label-primary, #0f1115);
-  font-family: var(--dsw-font-family, -apple-system, "PingFang SC", system-ui, sans-serif);
+  --paper: var(--dsw-alias-bg-base, #fff);
+  --surface: var(--dsw-alias-bg-elevated, var(--paper));
+  --wash: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --ink: var(--dsw-alias-label-primary, #191b1e);
+  --muted: var(--dsw-alias-label-secondary, #656870);
+  --line: var(--dsw-alias-border-l2, #1017281c);
+  --blue: #376ee4;
+  position: relative; container-type: inline-size; isolation: isolate;
+  height: 100%; min-height: 0; color: var(--ink); background: var(--paper);
+  font: 14px/1.5 var(--dsw-font-family, -apple-system, "PingFang SC", system-ui, sans-serif);
 }
-.dshm-inner { max-width: 980px; margin: 0 auto; }
-.dshm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.dshm-head h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .01em; }
-.dshm-head p { margin: 6px 0 0; font-size: 13px; color: var(--dsw-alias-label-tertiary, #81858c); }
-.dshm-quota { font-size: 12.5px; color: var(--dsw-alias-label-tertiary, #81858c); white-space: nowrap; }
-
-.dshm-tabs { display: flex; gap: 24px; margin-top: 22px; border-bottom: 1px solid var(--dsw-alias-border-l1, rgba(0,0,0,.06)); }
-.dshm-tab {
-  font: inherit; font-size: 14px; color: var(--dsw-alias-label-tertiary, #81858c);
-  background: none; border: 0; padding: 0 0 10px; cursor: pointer; position: relative;
+.dshm-page *, .dshm-page *::before, .dshm-page *::after { box-sizing: border-box; }
+.dshm-page :where(button) { font: inherit; cursor: pointer; color: inherit; border: 0; background: none; padding: 0; }
+.dshm-page button:disabled { cursor: default; opacity: .5; }
+.dshm-page :is(button, a, input):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.dshm-page svg { display: block; flex: none; }
+.dshm-scroll {
+  height: 100%; overflow: auto; overscroll-behavior: contain;
+  padding: calc(var(--dsh-frame-top-clearance, 48px) + 10px) clamp(16px, 2.7cqw, 42px) 32px;
 }
-.dshm-tab[data-on="true"] { color: var(--dsw-alias-label-primary, #0f1115); font-weight: 500; }
-.dshm-tab[data-on="true"]::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: var(--dsw-alias-label-primary, #0f1115); border-radius: 1px;
+.dshm-inner { max-width: 1660px; margin: auto; }
+.dshm-head, .dshm-tabs, .dshm-controls, .dshm-actions, .dshm-bar {
+  display: flex; align-items: center; gap: 8px;
 }
+.dshm-head h1 { font: inherit; font-size: 25px; line-height: 1.3; font-weight: 650; letter-spacing: -.035em; margin: 0 auto 0 0; }
+.dshm-page .dshm-pick[aria-expanded], .dshm-page .dshm-pill { -webkit-app-region: no-drag; }
+.dshm-controls > :first-child .dshm-pick { background: var(--wash); color: var(--ink); font-weight: 500; }
+.dshm-krow .dshm-install { white-space: pre-wrap; color: var(--ink); background: var(--wash); border-radius: 10px; padding: 10px; margin: 0; user-select: text; overflow-wrap: anywhere; font-size: 12px; }
+.dshm-krow .dshm-service { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dshm-service b { font-weight: 550; }
+.dshm-page .dshm-service .dshm-pill { height: 30px; }
+.dshm-service p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.dshm-tabs { margin: 20px 0 16px; gap: 5px; }
+.dshm-page .dshm-pill, .dshm-page .dshm-icon, .dshm-page .dshm-send {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 16px; font-size: 13px; font-weight: 500; white-space: nowrap;
+  color: var(--muted); border-radius: 999px; text-decoration: none; transition: background .16s, color .16s;
+}
+.dshm-page .dshm-icon, .dshm-page .dshm-send { width: 36px; flex: none; padding: 0; color: inherit; }
+.dshm-page :is(.dshm-pill,.dshm-icon):is(:hover,[aria-pressed="true"]) { background: var(--wash); color: var(--ink); }
+.dshm-page .dshm-pill[aria-pressed="true"] { font-weight: 600; background: var(--wash); }
+.dshm-page .dshm-line { border: 1px solid var(--line); }
+.dshm-page .dshm-primary, .dshm-page .dshm-primary:hover, .dshm-page .dshm-send { background: var(--blue); color: white; }
+.dshm-page :is(.dshm-send,.dshm-primary):hover:enabled { background: #2559c5; }
+.dshm-page .dshm-danger, .dshm-page .dshm-danger:hover { color: #d74b40; }
+.dshm-page .dshm-count { font-size: 11px; font-weight: 450; color: var(--muted); }
+.dshm-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: clamp(8px,1cqw,16px); }
+.dshm-grid[data-ideas=true] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.dshm-tile {
+  position: relative; overflow: hidden; border-radius: clamp(12px,1.5cqw,20px);
+  background: var(--wash); aspect-ratio: 4/5; min-width: 0; isolation: isolate;
+}
+.dshm-grid[data-ideas=true] .dshm-tile { aspect-ratio: 5/4; }
+.dshm-page .dshm-thumb { display: block; width: 100%; height: 100%; text-align: left; }
+.dshm-page .dshm-thumb:focus-visible { outline-offset: -4px; }
+.dshm-thumb img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), opacity .28s; opacity: 0;
+}
+.dshm-thumb img[data-ready=true] { opacity: 1; }
+.dshm-caption {
+  display: flex; flex-direction: column; position: absolute; inset: auto 0 0;
+  padding: 46px 52px 15px 16px; color: white; background: linear-gradient(transparent, #0009);
+  opacity: 0; transition: opacity .18s; pointer-events: none;
+}
+.dshm-caption b, .dshm-caption small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dshm-caption b { font-size: 14px; font-weight: 550; }
+.dshm-caption small { opacity: .84; margin-top: 2px; font-size: 11px; }
+.dshm-page .dshm-quick {
+  position: absolute; right: 12px; bottom: 13px; color: #191b1e; background: #fffffff0; opacity: 0;
+  height: 32px; width: 32px; transition: opacity .18s, transform .18s;
+}
+.dshm-page .dshm-quick:hover { color: #191b1e; background: white; transform: translateY(-2px); }
+.dshm-tile:is(:hover,:focus-within) img { transform: scale(1.04); }
+.dshm-grid[data-ideas=true] .dshm-caption, .dshm-tile:is(:hover,:focus-within) :is(.dshm-caption,.dshm-quick) { opacity: 1; }
+@media (hover: none) {
+  .dshm-page .dshm-quick { display: none; }
+}
+.dshm-pending, .dshm-missing, .dshm-empty {
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+  text-align: center; color: var(--muted); font-size: 13px;
+}
+.dshm-empty { min-height: 40vh; }
+.dshm-empty strong { color: var(--ink); font-size: 17px; font-weight: 550; }
+.dshm-missing { height: 100%; }
+.dshm-pending::before {
+  content: ""; inset: 0; position: absolute; z-index: -1;
+  background: linear-gradient(110deg, transparent 35%, #879dd222 50%, transparent 65%) 100% 0 / 320% 100%;
+  animation: dshm-sweep 2s infinite;
+}
+.dshm-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: dshm-spin .95s infinite linear; }
+@keyframes dshm-sweep { to { background-position: 0 0; } }
+@keyframes dshm-spin { to { transform: rotate(360deg); } }
 
-.dshm-split { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 36px; margin-top: 26px; align-items: start; }
-@media (max-width: 900px) { .dshm-split { grid-template-columns: 1fr; gap: 22px; } }
-
+/* Anchor to the panel, never the host sidebar. The measured footer also
+   reserves enough scroll space for the last row when the draft grows. */
+.dshm-dock {
+  position: absolute; bottom: 0; inset-inline: 0; display: grid; justify-items: center;
+  padding: 40px 16px max(18px, env(safe-area-inset-bottom)); pointer-events: none;
+  background: linear-gradient(transparent, var(--paper) 94%);
+}
+.dshm-box {
+  position: relative; width: min(790px,100%); pointer-events: auto;
+  padding: 9px; border-radius: 29px; border: 1px solid var(--line);
+  background: var(--surface); box-shadow: 0 2px 7px #1017250a, 0 12px 44px #10172514;
+}
+.dshm-box:focus-within { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
 .dshm-field {
-  width: 100%; min-height: 118px; resize: vertical; box-sizing: border-box;
-  border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 10px;
-  background: var(--dsw-alias-bg-base, #fff); color: inherit;
-  font: inherit; font-size: 14px; line-height: 1.65; padding: 12px 14px; outline: none;
+  display: block; flex: 1; width: 0; min-width: 0; resize: none; font: inherit; font-size: 15px;
+  line-height: 24px; padding: 6px 0; min-height: 36px; max-height: min(160px,26vh);
+  color: inherit; border: 0; background: transparent; outline: 0;
 }
-.dshm-field:focus { border-color: var(--dsw-alias-label-tertiary, #81858c); }
-.dshm-field::placeholder { color: var(--dsw-alias-label-caption, #adb2b8); }
-
-.dshm-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--dsw-alias-label-tertiary, #81858c); }
-.dshm-row b { font-weight: 500; color: var(--dsw-alias-label-secondary, #61666b); }
-.dshm-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--dsw-alias-label-caption, #adb2b8); }
-
-.dshm-pickers { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.dshm-pickwrap { position: relative; display: inline-block; }
-.dshm-pick {
-  height: 28px; padding: 0 11px; border-radius: 14px; cursor: pointer;
-  border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12));
-  background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-secondary, #61666b);
-  font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px;
-}
-.dshm-pick:hover { border-color: var(--dsw-alias-label-caption, #adb2b8); }
-.dshm-pick.glyph { gap: 6px; padding: 0 9px; }
-.dshm-pick .car { width: 6px; height: 6px; border-right: 1.3px solid currentColor; border-bottom: 1.3px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); opacity: .7; }
+.dshm-field::placeholder { color: var(--muted); opacity: .82; }
+.dshm-controls { gap: 2px; }
+.dshm-page .dshm-pick { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 12.5px; height: 32px; border-radius: 16px; color: var(--muted); }
+.dshm-pick span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(14cqw,140px); }
+.dshm-page .dshm-pick:hover, .dshm-page .dshm-pick[aria-expanded=true], .dshm-page .dshm-choice[aria-pressed=true] { background: var(--wash); color: var(--ink); }
 .dshm-menu {
-  position: absolute; left: 0; top: 34px; z-index: 30; min-width: 252px; display: grid; padding: 6px 4px 8px;
-  background: var(--dsw-alias-bg-elevated, #fff); border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12));
-  border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.14);
+  position: absolute; right: 6px; bottom: calc(100% + 10px); z-index: 2; overflow: auto; overscroll-behavior: contain;
+  max-height: min(46vh,390px); width: min(320px,100%); border: 1px solid var(--line); border-radius: 18px;
+  padding: 8px; background: var(--surface); box-shadow: 0 8px 42px #0002;
 }
-.dshm-menu button {
-  border: 0; background: none; font: inherit; font-size: 13px; color: inherit; cursor: pointer;
-  padding: 7px 10px; border-radius: 7px; text-align: left; display: flex; justify-content: space-between; gap: 14px;
-  white-space: nowrap;
+.dshm-menu .dshm-choice { width: 100%; padding: 10px; border-radius: 11px; display: flex; align-items: center; gap: 8px; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.dshm-menu .dshm-choice:hover:enabled { background: var(--wash); }
+.dshm-choice small { display: block; font-size: 11px; color: var(--muted); }
+.dshm-choice svg { margin-left: auto; }
+.dshm-menu-label { display: flex; justify-content: space-between; padding: 8px 7px; font-size: 12px; color: var(--muted); }
+.dshm-ratios, .dshm-tiers { display: grid; gap: 3px; grid-template-columns: repeat(4,1fr); }
+.dshm-ratios .dshm-choice, .dshm-tiers .dshm-choice { justify-content: center; font-size: 12px; flex-direction: column; gap: 5px; padding: 8px 0; }
+.dshm-tiers { grid-template-columns: repeat(3,1fr); }
+.dshm-glyph { display: grid; place-items: center; height: 20px; }
+.dshm-glyph i { border: 1.4px solid currentColor; border-radius: 3px; }
+.dshm-alert { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin: 4px 5px 10px 12px; }
+.dshm-alert span { flex: 1; max-height: 18vh; overflow: auto; overflow-wrap: anywhere; }
+.dshm-alert button { color: var(--blue); }
+.dshm-dialog {
+  padding: 0; color: var(--ink); background: var(--surface); width: min(1040px,94cqw);
+  max-width: 96vw; max-height: 88vh; border: 0; border-radius: 20px; box-shadow: 0 20px 90px #0003; margin: auto;
 }
-.dshm-menu button:hover { background: var(--dsw-alias-bg-layer-2, #f2f3f5); }
-.dshm-menu button[data-on="true"] { font-weight: 500; }
-.dshm-menu button:disabled { color: var(--dsw-alias-label-caption, #adb2b8); cursor: not-allowed; }
-.dshm-menu button:disabled:hover { background: none; }
-.dshm-menu .off { font-size: 11.5px; color: var(--dsw-alias-label-caption, #adb2b8); }
-.dshm-size { font-size: 12px; color: var(--dsw-alias-label-caption, #adb2b8); }
-.dshm-menu .lab { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dshm-menu .lab .t { font-size: 13px; }
-.dshm-menu .lab .d { font-size: 11px; color: var(--dsw-alias-label-caption, #adb2b8); white-space: normal; }
-.dshm-menu .ok { color: var(--dsw-alias-label-primary, #232324); font-size: 13px; }
-.dshm-ratios {
-  position: absolute; left: 0; top: 34px; z-index: 30; display: grid; grid-template-columns: repeat(5, 60px); gap: 2px; padding: 6px;
-  background: var(--dsw-alias-bg-elevated, #fff); border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12));
-  border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.14);
+.dshm-dialog::backdrop { background: #05091580; backdrop-filter: blur(6px); }
+.dshm-view { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,32%); }
+.dshm-stage { display: grid; place-items: center; min-height: 320px; height: min(76vh,710px); background: var(--wash); }
+.dshm-stage img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.dshm-details { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dshm-details h2, .dshm-details p { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.dshm-details p { font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow: auto; max-height: 32vh; }
+.dshm-details small { color: var(--muted); overflow-wrap: anywhere; }
+.dshm-actions { flex-wrap: wrap; }
+.dshm-details .dshm-actions:last-child { margin-top: auto; }
+.dshm-actions .dshm-icon:last-child { margin-left: auto; }
+.dshm-details textarea { width: 100%; padding: 10px; border-radius: 12px; background: var(--wash); color: inherit; border: 1px solid var(--line); font: inherit; resize: vertical; }
+.dshm-page .dshm-settings { max-width: 680px; margin: auto; }
+.dshm-settings .dshm-head { margin-bottom: 18px; }
+@container (max-width: 930px) { .dshm-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@container (max-width: 740px) {
+  .dshm-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .dshm-grid[data-ideas=true] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dshm-view { grid-template-columns: 1fr; }
+  .dshm-stage { height: 40vh; min-height: 0; }
+  .dshm-details { padding: 14px 18px; gap: 10px; }
 }
-.dshm-ratio {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 56px; padding: 0;
-  border: 0; border-radius: 8px; background: none; font: inherit; font-size: 11.5px; cursor: pointer;
-  color: var(--dsw-alias-label-tertiary, #81858c);
+@container (max-width: 620px) {
+  .dshm-bar { flex-wrap: wrap; gap: 4px; }
+  .dshm-box { border-radius: 24px; }
+  .dshm-controls { order: 3; width: 100%; padding-left: 4px; }
+  .dshm-pick span { max-width: 32cqw; }
+  .dshm-menu { right: 0; }
+  .dshm-tabs { margin: 14px 0; }
+  .dshm-page .dshm-pill { padding: 0 12px; }
+  .dshm-head .dshm-pill span { display: none; }
+  .dshm-head .dshm-pill { width: 36px; padding: 0; }
+  .dshm-keys .dshm-krow .kf { grid-template-columns: 1fr; }
 }
-.dshm-ratio:hover { background: var(--dsw-alias-bg-layer-2, #f2f3f5); }
-.dshm-ratio[data-on="true"] { background: var(--dsw-alias-bg-layer-2, #f2f3f5); color: var(--dsw-alias-label-primary, #232324); font-weight: 500; }
-.dshm-glyph { border: 1.3px solid currentColor; border-radius: 2.5px; }
+@container (max-width: 520px) {
+  .dshm-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dshm-grid[data-ideas=true] .dshm-tile { aspect-ratio: 4/5; }
+  .dshm-caption { padding: 36px 12px 12px; }
+  .dshm-quick { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshm-page *, .dshm-page *::before { animation: none !important; transition: none !important; }
+}
 
 .dshm-shield { display: flex; gap: 10px; align-items: flex-start; max-width: 680px; margin: 20px 0 0;
   font-size: 12.5px; line-height: 1.65; color: var(--dsw-alias-label-tertiary, #81858c); }
@@ -222,61 +319,6 @@ window.__ModuleLoader__.load({
   display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; padding: 0;
   background: none; color: var(--dsw-alias-label-tertiary, #81858c); cursor: pointer; }
 .dshm-eye:hover { color: var(--dsw-alias-label-primary, #0f1115); background: var(--dsw-alias-bg-layer-2, #f2f3f5); }
-
-.dshm-cta {
-  margin-top: 16px; height: 36px; border-radius: 18px; border: 0; cursor: pointer; width: 100%;
-  background: var(--dsw-alias-button-primary-fill, #0f1115); color: var(--dsw-alias-label-primary-foreground, #fff);
-  font: inherit; font-size: 14px; font-weight: 500;
-}
-.dshm-cta:disabled { background: var(--dsw-alias-bg-layer-2, #f2f3f5); color: var(--dsw-alias-label-caption, #adb2b8); cursor: not-allowed; border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); }
-
-.dshm-shot { border-radius: 12px; overflow: hidden; background: var(--dsw-alias-bg-layer-2, #f2f3f5); aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; }
-.dshm-shot a { display: block; width: 100%; height: 100%; }
-.dshm-shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
-
-.dshm-note {
-  border: 1px dashed var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 12px;
-  padding: 40px 24px; text-align: center; font-size: 13px; line-height: 1.7;
-  color: var(--dsw-alias-label-caption, #adb2b8);
-}
-.dshm-note b { display: block; font-size: 14px; font-weight: 500; color: var(--dsw-alias-label-secondary, #61666b); margin-bottom: 6px; }
-
-.dshm-skel { background: linear-gradient(100deg, rgba(0,0,0,.035) 30%, rgba(0,0,0,.075) 50%, rgba(0,0,0,.035) 70%); background-size: 300% 100%; animation: dshm-shimmer 1.5s linear infinite; }
-@keyframes dshm-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .dshm-skel { animation: none; } }
-
-/* The label block under a picture: frame number, spec line, actions. */
-.dshm-shotbtn { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.dshm-zoom { position: fixed; inset: 0; z-index: 60; background: rgba(8,9,11,.88); display: flex; align-items: center; justify-content: center; padding: 44px 44px 70px; cursor: zoom-out; }
-.dshm-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 24px 64px rgba(0,0,0,.45); }
-.dshm-zoombar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 88px); color: #f2f3f5; font-size: 12.5px; cursor: default; }
-.dshm-zoombar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .82; }
-.dshm-zoombar a, .dshm-zoombar button { flex: none; color: inherit; background: none; border: 1px solid rgba(255,255,255,.3); border-radius: 14px; height: 28px; padding: 0 12px; font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.dshm-zoombar a:hover, .dshm-zoombar button:hover { border-color: rgba(255,255,255,.62); }
-.dshm-label { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.dshm-label .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.dshm-no { font-size: 11.5px; letter-spacing: .06em; color: var(--dsw-alias-label-caption, #adb2b8); font-variant-numeric: tabular-nums; }
-.dshm-spec { font-size: 12.5px; color: var(--dsw-alias-label-tertiary, #81858c); font-variant-numeric: tabular-nums; }
-.dshm-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-.dshm-act { height: 30px; padding: 0 13px; border-radius: 15px; border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); background: none; cursor: pointer; font: inherit; font-size: 12.5px; color: var(--dsw-alias-label-secondary, #61666b); text-decoration: none; display: inline-flex; align-items: center; }
-.dshm-act:hover { border-color: var(--dsw-alias-label-caption, #adb2b8); color: var(--dsw-alias-label-primary, #0f1115); }
-.dshm-act[data-danger="true"]:hover { color: #c0392b; border-color: rgba(192,57,43,.42); }
-
-/* Works: contact sheet on the left, the proof card of the selected frame on the right. */
-.dshm-works { display: grid; grid-template-columns: 1fr minmax(280px, 360px); gap: 36px; margin-top: 24px; align-items: start; }
-@media (max-width: 900px) { .dshm-works { grid-template-columns: 1fr; gap: 22px; } }
-.dshm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 16px; }
-.dshm-work { text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
-.dshm-work .im { border-radius: 10px; overflow: hidden; background: var(--dsw-alias-bg-layer-2, #f2f3f5); aspect-ratio: 4 / 3; transition: box-shadow .12s ease; }
-/* The ring sits outside the picture: an inset one disappears into dark images. */
-.dshm-work:hover .im { box-shadow: 0 0 0 2px var(--dsw-alias-border-l3, rgba(0,0,0,.26)); }
-.dshm-work[data-on="true"] .im, .dshm-work[data-on="true"]:hover .im { box-shadow: 0 0 0 2px var(--dsw-alias-label-primary, #0f1115); }
-.dshm-work img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* One line per title keeps every row of the sheet on the same baseline. */
-.dshm-work .t { margin-top: 8px; font-size: 12.5px; color: var(--dsw-alias-label-secondary, #61666b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dshm-work .m { margin-top: 3px; font-size: 11.5px; color: var(--dsw-alias-label-caption, #adb2b8); font-variant-numeric: tabular-nums; }
-.dshm-detail { position: sticky; top: 8px; border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 14px; padding: 14px; }
-.dshm-label .prompt { margin: 2px 0 0; font-size: 13px; line-height: 1.7; color: var(--dsw-alias-label-secondary, #61666b); white-space: pre-wrap; word-break: break-word; max-height: 150px; overflow: auto; }
 
 .dshm-keys { margin-top: 24px; display: grid; gap: 14px; max-width: 680px; }
 .dshm-krow { border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
@@ -305,13 +347,6 @@ window.__ModuleLoader__.load({
 .dshm-save:disabled { opacity: .5; cursor: default; }
 .dshm-addrow { margin-top: 4px; height: 34px; border-radius: 17px; border: 1px dashed var(--dsw-alias-border-l2, rgba(0,0,0,.2)); background: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--dsw-alias-label-tertiary, #81858c); }
 .dshm-err { margin-top: 10px; font-size: 12.5px; color: #c0392b; }
-.dshm-key { border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 12px; padding: 14px 16px; }
-.dshm-key .n { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
-.dshm-key .s { font-size: 12px; color: var(--dsw-alias-label-tertiary, #81858c); display: flex; align-items: center; gap: 6px; }
-.dshm-key .s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2f7d5c; }
-.dshm-key[data-off="true"] .s::before { background: var(--dsw-alias-label-caption, #adb2b8); }
-.dshm-key .v { margin-top: 6px; font-size: 12.5px; color: var(--dsw-alias-label-caption, #adb2b8); }
-.dshm-hint { margin-top: 16px; font-size: 12.5px; color: var(--dsw-alias-label-tertiary, #81858c); line-height: 1.7; }
 `
 
     function ensureStyles() {
@@ -336,6 +371,10 @@ window.__ModuleLoader__.load({
     async function api(path, init) {
       const response = await fetch(`/media${path}`, { headers: { 'content-type': 'application/json' }, ...init })
       const body = await response.json().catch(() => ({}))
+      if (path === '/import' && !response.ok) {
+        if (response.status === 404) throw new Error(t('import.restart'))
+        if ([413, 415].includes(response.status)) throw new Error(t('import.invalid'))
+      }
       if (!response.ok) throw new Error(body.message ?? `HTTP ${response.status}`)
       return body
     }
@@ -344,7 +383,7 @@ window.__ModuleLoader__.load({
       try {
         const raw = localStorage.getItem(STORE_KEY)
         const parsed = raw === null ? [] : JSON.parse(raw)
-        return Array.isArray(parsed) ? parsed.slice(0, 60) : []
+        return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === 'string' && typeof item.src === 'string').slice(0, 60) : []
       } catch { return [] }
     }
 
@@ -377,6 +416,8 @@ window.__ModuleLoader__.load({
       { id: '4:3', label: '4:3', w: 4, h: 3 },
       { id: '2:3', label: '2:3', w: 2, h: 3 },
       { id: '3:2', label: '3:2', w: 3, h: 2 },
+      { id: '4:5', label: '4:5', w: 4, h: 5 },
+      { id: '5:4', label: '5:4', w: 5, h: 4 },
       { id: '9:21', label: '9:21', w: 9, h: 21 },
       { id: '21:9', label: '21:9', w: 21, h: 9 },
     ]
@@ -394,14 +435,6 @@ window.__ModuleLoader__.load({
       return `${snap(w)}x${snap(h)}`
     }
 
-    /** The frame follows a finished picture's own ratio; unknown sizes fall back to 16:9. */
-    function ratioOfSize(size) {
-      const match = /^(\d+)x(\d+)$/.exec(String(size ?? ''))
-      if (match === null) return 16 / 9
-      const [w, h] = [Number(match[1]), Number(match[2])]
-      return h > 0 ? w / h : 16 / 9
-    }
-
     function ShieldIcon() {
       return h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
         h('path', { d: 'M12 3l7 3v5.6c0 4.4-3 8.1-7 9.4-4-1.3-7-5-7-9.4V6l7-3z' }),
@@ -413,75 +446,6 @@ window.__ModuleLoader__.load({
       return open
         ? h('svg', box, h('path', { d: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z' }), h('circle', { cx: 12, cy: 12, r: 2.6 }))
         : h('svg', box, h('path', { d: 'M3 3l18 18' }), h('path', { d: 'M10.6 6.1A11 11 0 0 1 12 6c6.4 0 10 6 10 6a17.5 17.5 0 0 1-3.2 4' }), h('path', { d: 'M6.4 7.9A17.3 17.3 0 0 0 2 12s3.6 6 10 6a10.9 10.9 0 0 0 4.3-.9' }))
-    }
-
-    /** A small pill that opens a menu — the panel's only interactive control. */
-    function Picker({ value, options, onPick, open, setOpen }) {
-      React.useEffect(() => {
-        if (!open) return undefined
-        const close = () => setOpen(false)
-        document.addEventListener('mousedown', close)
-        return () => document.removeEventListener('mousedown', close)
-      }, [open, setOpen])
-      return h('div', { className: 'dshm-pickwrap', onMouseDown: (e) => e.stopPropagation() },
-        h('button', { className: 'dshm-pick', type: 'button', onClick: () => setOpen(!open) },
-          h('span', null, value), h('i', { className: 'car' })),
-        open
-          ? h('div', { className: 'dshm-menu' }, options.map((option) =>
-              h('button', {
-                key: option.id, type: 'button', disabled: option.disabled === true,
-                'data-on': String(option.current === true),
-                onClick: () => { setOpen(false); onPick(option) },
-              },
-                h('span', { className: 'lab' },
-                  h('span', { className: 't' }, option.id === 'smart' ? t('ratio.smart') : option.label),
-                  option.desc ? h('span', { className: 'd' }, option.desc) : null),
-                option.hint ? h('span', { className: 'off' }, option.hint) : null,
-                option.current === true ? h('i', { className: 'ok' }, '✓') : null)))
-          : null)
-    }
-
-    /** The canvas grid: one glyph per ratio, five to a row. */
-    function RatioPicker({ value, onPick, open, setOpen }) {
-      React.useEffect(() => {
-        if (!open) return undefined
-        const close = () => setOpen(false)
-        document.addEventListener('mousedown', close)
-        return () => document.removeEventListener('mousedown', close)
-      }, [open, setOpen])
-      const pill = value.id === 'smart' ? t('ratio.smart') : value.label
-      return h('div', { className: 'dshm-pickwrap', onMouseDown: (e) => e.stopPropagation() },
-        h('button', {
-          className: 'dshm-pick glyph', type: 'button', title: pill, 'aria-label': pill,
-          onClick: () => setOpen(!open),
-        },
-          value.w === 0
-            ? h('span', { className: 'dshm-glyph', style: { width: 13, height: 13, borderStyle: 'dashed' } })
-            : h('span', { className: 'dshm-glyph', style: (() => {
-                const k = 13 / Math.max(value.w, value.h)
-                return { width: Math.max(5, Math.round(value.w * k)), height: Math.max(5, Math.round(value.h * k)) }
-              })() }),
-          h('i', { className: 'car' })),
-        open
-          ? h('div', { className: 'dshm-ratios' }, RATIOS.map((ratio) => {
-              const scale = 20 / Math.max(ratio.w, ratio.h, 1)
-              return h('button', {
-                key: ratio.id, type: 'button', className: 'dshm-ratio',
-                'data-on': String(ratio.id === value.id),
-                onClick: () => { setOpen(false); onPick(ratio) },
-              },
-                ratio.w === 0
-                  ? h('span', { className: 'dshm-glyph', style: { width: 20, height: 20, borderStyle: 'dashed' } })
-                  : h('span', { className: 'dshm-glyph', style: { width: `${Math.round(ratio.w * scale)}px`, height: `${Math.round(ratio.h * scale)}px` } }),
-                h('span', null, ratio.id === 'smart' ? t('ratio.smart') : ratio.label))
-            }))
-          : null)
-    }
-
-    /** Contact-sheet frame number: the oldest work is No. 001. */
-    function frameNo(index, total) {
-      const n = index >= 0 ? total - index : total
-      return String(Math.max(1, n)).padStart(3, '0')
     }
 
     /** Clipboard, with a fallback for pages that are not a secure context. */
@@ -508,62 +472,197 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /** One work: the picture, its frame number and spec line, and what you can do with it. */
-    function Proof({ work, mode, index, total, onReuse, onDelete, onOpen, onZoom }) {
-      const [copied, setCopied] = React.useState(false)
-      const [confirming, setConfirming] = React.useState(false)
-      const id = work === null || work === undefined ? '' : work.id
-      React.useEffect(() => { setCopied(false); setConfirming(false) }, [id])
-      if (work === null || work === undefined) {
-        return h('div', { className: 'dshm-note' }, h('b', null, t('detail.title')), t('detail.body'))
-      }
-      const at = new Date(work.at)
-      const when = `${at.getFullYear()}/${at.getMonth() + 1}/${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
-      const copy = () => {
-        copyText(String(work.prompt ?? '')).then((ok) => {
-          if (!ok) return
-          setCopied(true)
-          window.setTimeout(() => setCopied(false), 1600)
-        })
-      }
-      // Two-step delete: the second press within three seconds is the real one.
-      const remove = () => {
-        if (!confirming) {
-          setConfirming(true)
-          window.setTimeout(() => setConfirming(false), 3200)
-          return
-        }
-        setConfirming(false)
-        onDelete(work)
-      }
-      const actions = [
-        mode === 'detail' && onReuse !== undefined
-          ? h('button', { key: 'reuse', className: 'dshm-act', onClick: () => onReuse(work) }, t('action.reuse'))
-          : null,
-        h('button', { key: 'copy', className: 'dshm-act', onClick: copy }, copied ? t('action.copied') : t('action.copy')),
-        h('a', { key: 'open', className: 'dshm-act', href: work.src, target: '_blank', rel: 'noreferrer' }, t('action.open')),
-        mode === 'detail' && onDelete !== undefined
-          ? h('button', { key: 'del', className: 'dshm-act', 'data-danger': 'true', onClick: remove }, confirming ? t('action.confirmDelete') : t('action.delete'))
-          : onOpen !== undefined ? h('button', { key: 'more', className: 'dshm-act', onClick: onOpen }, t('action.inWorks')) : null,
-      ].filter((node) => node !== null)
-      return h('div', { className: mode === 'detail' ? 'dshm-detail' : 'dshm-proof' },
-        h('div', { className: 'dshm-shot', style: { aspectRatio: String(ratioOfSize(work.size)) } },
-          onZoom === undefined
-            ? h('a', { href: work.src, target: '_blank', rel: 'noreferrer', title: t('action.openTab') },
-                h('img', { src: work.src, alt: work.title }))
-            : h('button', { className: 'dshm-shotbtn', type: 'button', title: t('action.zoom'), onClick: () => onZoom(work) },
-                h('img', { src: work.src, alt: work.title }))),
-        h('div', { className: 'dshm-label' },
-          h('div', { className: 'top' },
-            h('span', { className: 'dshm-no' }, `No. ${frameNo(index, total)}`),
-            h('span', { className: 'dshm-no' }, when)),
-          h('div', { className: 'dshm-spec' },
-            `${work.model} · ${work.size === '' || work.size === undefined ? t('spec.providerDefault') : String(work.size).replace('x', '×')}`),
-          h('p', { className: 'prompt' }, work.prompt),
-          h('div', { className: 'dshm-acts' }, actions)))
+    const IDEAS = [
+      ['fox-forest', '秋日水彩', 'Autumn watercolor', '一只狐狸坐在秋日森林里，柔和的暖光，水彩绘本插画风格。', 'A watercolor fox sitting in an autumn forest, soft warm light, storybook illustration style.'],
+      ['ink-landscape', '水墨山水', 'Ink landscape', '水墨风格中国山水画，孤舟蓑笠翁，留白意境，高清。', 'Chinese ink landscape with a lone boat, a fisherman in a straw hat and generous negative space.'],
+      ['cyberpunk', '霓虹雨夜', 'Neon nights', '赛博朋克城市夜景，霓虹灯，雨夜反光，电影感，高清。', 'Cyberpunk city at night, neon lights and rain reflections, cinematic detail.'],
+      ['cozy-room', '微缩房间', 'Miniature room', '等距视角的温馨夜间小屋，台灯发出暖光，一只猫在桌上睡觉，柔和粉彩色，干净的插画。', 'Isometric cozy room at night with warm lamp light, a cat sleeping on the desk, soft pastel colors, clean illustration.'],
+      ['cat-astronaut', '太空漫游', 'Space explorer', '一只戴着宇航员头盔的橘猫，星空背景，卡通风格，高清。', 'A ginger cat in a space helmet, starry sky, detailed cartoon style.'],
+      ['laptop-poster', '极简静物', 'Minimal still life', '极简产品海报，白色笔记本电脑，柔和阴影，浅色背景，高清。', 'Minimal product poster, white laptop, soft shadow, pale background, high definition.'],
+    ]
+
+    const paths = {
+      plus: 'M12 4v16M4 12h16',
+      send: 'M12 20V4m-7 7 7-7 7 7',
+      down: 'm6 9 6 6 6-6',
+      left: 'm15 5-7 7 7 7',
+      right: 'm9 5 7 7-7 7',
+      close: 'm6 6 12 12M6 18 18 6',
+      check: 'm4 12 5 5L20 6',
+      tune: 'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m8 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+      frame: 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 16l5-5 5 5 3-3 5 5M15 8h.01',
+      reuse: 'm15 5 4 4M4 20l5-1L21 7l-4-4L5 15z',
+      download: 'M12 3v12m5-5-5 5-5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+      remove: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+    }
+    function icon(name, size = 18) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: paths[name] }))
+    }
+    function iconButton(name, label, onClick, props = {}) {
+      return h('button', { type: 'button', className: 'dshm-icon', title: label, 'aria-label': label, onClick, ...props }, icon(name))
     }
 
-    function KeysTab({ status, onSaved }) {
+    /** Popovers share the footprint of the composer, including in a narrow host pane. */
+    function Controls({ providers, active, model, onModel, ratio, setRatio, tier, setTier, size, loading, settings }) {
+      const [open, show] = React.useState('')
+      const controls = React.useRef(null)
+      React.useEffect(() => {
+        if (!open) return
+        const close = (e) => { if (!controls.current?.contains(e.target)) show('') }
+        const escape = (e) => {
+          if (e.key !== 'Escape') return
+          controls.current?.querySelector('[aria-expanded="true"]')?.focus()
+          show('')
+        }
+        document.addEventListener('pointerdown', close)
+        document.addEventListener('focusin', close)
+        document.addEventListener('keydown', escape)
+        return () => {
+          document.removeEventListener('pointerdown', close)
+          document.removeEventListener('focusin', close)
+          document.removeEventListener('keydown', escape)
+        }
+      }, [open])
+      const picker = (id, value, options) => h('div', null,
+        h('button', {
+          className: 'dshm-pick', 'aria-expanded': open === id, title: t(id) + ' · ' + value,
+          onClick: () => show(open === id ? '' : id),
+        }, h('span', null, value), icon('down', 13)),
+        open === id && h('div', { className: 'dshm-menu', 'aria-label': t(id), role: 'group' }, options()))
+      const smart = ratio.w === 0
+      const showTier = !smart && !active?.desktop && model?.maxEdge >= 1024
+      const sizeName = smart ? t('ratio.smart') : ratio.id + (showTier ? ' · ' + tier : '')
+      return h('div', { className: 'dshm-controls', ref: controls },
+        picker('label.model', loading ? t('state.reading') : modelLabel(model) || t('model.notConfigured'), () => [
+          ...providers.flatMap((provider) => modelsOf(provider).map((item) => {
+            const current = active?.id === provider.id && model?.id === item.id
+            const desc = englishNow() ? item.descEn || item.desc : item.desc
+            const detail = provider.desktop ? desc : [provider.label, provider.configured ? desc : t('key.missing')].filter(Boolean).join(' · ')
+            return h('button', {
+              className: 'dshm-choice', key: JSON.stringify([provider.id, item.id]),
+              disabled: !provider.configured && !provider.desktop, 'aria-pressed': current,
+              onClick: () => { if (provider.configured) onModel(provider.id, item.id); else settings(); show('') },
+            }, h('span', null, modelLabel(item), h('small', null, detail)),
+            current && icon('check', 15))
+          })),
+          h('button', { className: 'dshm-choice', key: 'settings', onClick: settings }, icon('tune', 16), t('tab.keys')),
+        ]),
+        !active?.fixedSize && picker('canvas', sizeName, () => h(React.Fragment, null,
+          h('div', { className: 'dshm-menu-label' }, t('canvas'), size && h('span', null, size.replace('x', ' × '))),
+          h('div', { className: 'dshm-ratios' }, RATIOS.map((shape) => {
+            const scale = 19 / Math.max(shape.w, shape.h, 1)
+            return h('button', {
+              key: shape.id, className: 'dshm-choice', 'aria-pressed': ratio.id === shape.id, onClick: () => { setRatio(shape); if (active?.desktop || !shape.w) show('') },
+            }, h('span', { className: 'dshm-glyph' }, h('i', { style: {
+              width: shape.w * scale || 18, height: shape.h * scale || 18, borderStyle: shape.w ? 'solid' : 'dashed',
+            } })), shape.label || t('ratio.smart'))
+          })),
+          showTier && h('div', { className: 'dshm-menu-label' }, t('resolution')),
+          showTier && h('div', { className: 'dshm-tiers' }, TIERS.map(([id, edge]) => {
+            const ceiling = model?.maxEdge ?? 1024
+            return h('button', {
+              className: 'dshm-choice', key: id, disabled: edge > ceiling, 'aria-pressed': tier === id,
+              title: edge > ceiling ? t('tier.ceiling', { n: ceiling }) : t('tier.edge', { n: edge }),
+              onClick: () => { setTier(id); show('') },
+            }, id)
+          })))))
+    }
+
+    function modelLabel(model) {
+      return englishNow() && model?.label === '豆包 CLI' ? 'Doubao CLI' : model?.label
+    }
+
+    function modelsOf(provider) {
+      return provider.models?.length ? provider.models : [{ id: provider.model || '', label: provider.label, maxEdge: 1024 }]
+    }
+
+    function Picture({ item, thumb = false }) {
+      const [failed, setFailed] = React.useState(false)
+      if (failed) return h('div', { className: 'dshm-missing' }, icon('frame', 24), t('missing'))
+      return h('img', {
+        src: item.src, alt: item.title, loading: thumb ? 'lazy' : 'eager', decoding: 'async',
+        onLoad: (e) => { e.currentTarget.dataset.ready = 'true' }, onError: () => setFailed(true),
+      })
+    }
+
+    function Tile({ item, onOpen, onReuse }) {
+      return h('div', { className: 'dshm-tile' },
+        h('button', { className: 'dshm-thumb', 'aria-label': item.title, onClick: onOpen },
+          h(Picture, { item, thumb: true }),
+          h('span', { className: 'dshm-caption' }, h('b', null, item.title),
+            !item.idea && h('small', null, specs(item)))),
+        item.prompt && iconButton('reuse', item.providerId ? t('action.reuse') : t('try'), onReuse, { className: 'dshm-icon dshm-quick' }))
+    }
+
+    function specs(item) {
+      return [item.imported ? t('imported') : modelLabel({ label: item.model }), String(item.size || '').replace('x', ' × '),
+        item.at && new Date(item.at).toLocaleDateString(englishNow() ? 'en-US' : 'zh-CN')].filter(Boolean).join(' · ')
+    }
+
+    /** Native dialog provides background inertness, focus containment and Escape. */
+    function Viewer({ item, count, index, move, close, reuse, remove, saveImport }) {
+      const dialog = React.useRef(null)
+      const [copied, setCopied] = React.useState('')
+      const [confirming, confirm] = React.useState(false)
+      const [pending, setPending] = React.useState(false)
+      const [error, setError] = React.useState('')
+      const [caption, describe] = React.useState('')
+      const importing = Boolean(item.blob)
+      React.useEffect(() => {
+        const node = dialog.current
+        node.showModal()
+        return () => node.close()
+      }, [])
+      const act = async (action) => {
+        setPending(true)
+        try { await action(); close() } catch (e) { setError(e.message); setPending(false) }
+      }
+      const copy = async () => setCopied(await copyText(item.prompt) ? 'action.copied' : 'copy.error')
+      const navigate = (e) => {
+        if (importing || pending || e.altKey || e.ctrlKey || e.metaKey) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          move(e.key === 'ArrowLeft' ? -1 : 1)
+        }
+      }
+      return h('dialog', {
+        className: 'dshm-dialog', ref: dialog, 'aria-label': item.title, onKeyDown: navigate,
+        onCancel: (e) => { e.preventDefault(); if (!pending) close() },
+        onClick: (e) => { if (e.target === e.currentTarget && !pending) close() },
+      }, h('div', { className: 'dshm-view' },
+        h('div', { className: 'dshm-stage' }, h(Picture, { item })),
+        h('div', { className: 'dshm-details' },
+          h('div', { className: 'dshm-actions' },
+            !importing && count > 1 && h(React.Fragment, null,
+              iconButton('left', t('prev'), () => move(-1), { disabled: pending }),
+              h('small', null, (index + 1) + ' / ' + count),
+              iconButton('right', t('next'), () => move(1), { disabled: pending })),
+            iconButton('close', t('zoom.close'), close, { disabled: pending })),
+          h('h2', null, item.title),
+          h('small', null, specs(item)),
+          importing
+            ? h('textarea', { value: caption, rows: 4, placeholder: t('import.prompt'), 'aria-label': t('import.prompt'), onChange: (e) => describe(e.target.value) })
+            : item.prompt && item.prompt !== item.title && h('p', null, item.prompt),
+          error && h('div', { className: 'dshm-err', role: 'alert' }, error),
+          importing
+            ? h('div', { className: 'dshm-actions' },
+                h('button', { className: 'dshm-pill dshm-primary', disabled: pending, onClick: () => act(() => saveImport(caption.trim())) }, pending ? t('saving') : t('import.save')))
+            : h(React.Fragment, null,
+                item.prompt && h('div', { className: 'dshm-actions' },
+                  h('button', { className: 'dshm-pill dshm-primary', disabled: pending, onClick: reuse }, icon('reuse', 15), item.providerId ? t('action.reuse') : t('try')),
+                  h('button', { className: 'dshm-pill dshm-line', disabled: pending, onClick: copy }, t(copied || 'action.copy'))),
+                confirming
+                  ? h('div', { className: 'dshm-actions' },
+                      h('button', { className: 'dshm-pill dshm-danger dshm-line', disabled: pending, onClick: () => act(remove) }, t('action.confirmDelete')),
+                      h('button', { className: 'dshm-pill', disabled: pending, onClick: () => confirm(false) }, t('cancel')))
+                  : h('div', { className: 'dshm-actions' },
+                      h('a', { className: 'dshm-pill dshm-line', href: item.src, target: '_blank', rel: 'noreferrer' }, t('action.open')),
+                      h('a', { className: 'dshm-icon', href: item.src, title: t('download'), 'aria-label': t('download'), download: item.file?.split(/[\\/]/).pop() || item.id + '.jpg' }, icon('download')),
+                      !item.idea && iconButton('remove', t('action.delete'), () => confirm(true), { className: 'dshm-icon dshm-danger' }))))))
+    }
+
+    function KeysTab({ status, onSaved, selected, choose }) {
       const providers = status?.providers ?? []
       const [drafts, setDrafts] = React.useState({})
       const [saving, setSaving] = React.useState(null)
@@ -606,6 +705,19 @@ window.__ModuleLoader__.load({
           h('span', null, t('key.shield'))),
         h('div', { className: 'dshm-keys' },
           providers.map((provider) => {
+            if (provider.desktop) {
+              const cli = provider.id === 'doubao-cli'
+              const chosen = provider.id === selected
+              return h('div', { className: 'dshm-krow', key: provider.id },
+                h('div', { className: 'dshm-service' },
+                  h('div', null, h('b', null, modelLabel(provider)),
+                    h('p', null, t(cli ? (provider.configured ? 'cli.account' : 'cli.setup') : 'local.setup'))),
+                  provider.configured
+                    ? h('button', { className: 'dshm-pill dshm-line', 'aria-pressed': chosen, onClick: () => choose(provider) },
+                        chosen && icon('check', 14), t(chosen ? 'chosen' : 'choose'))
+                    : h('button', { className: 'dshm-pill dshm-line', onClick: onSaved }, t('refresh'))),
+                cli && !provider.configured && h('pre', { className: 'dshm-install' }, 'npm install -g @bytedance/doubao-cli\ndoubao login'))
+            }
             const draft = draftOf(provider)
             return h('div', { key: provider.id, className: 'dshm-krow', 'data-off': String(!provider.configured) },
               h('div', { className: 'kh' },
@@ -613,16 +725,16 @@ window.__ModuleLoader__.load({
                 h('span', null, provider.keyless === true
                   ? t('key.keyless')
                   : provider.configured ? t('key.configured', { hint: provider.keyHint ?? '' }).trim() : t('key.missing'))),
-              h('div', { className: 'kf' },
-                h('div', null, h('label', { className: 'dshm-lab' }, t('label.baseUrl')),
+              h('div', { className: provider.custom ? 'kf' : 'kf full' },
+                provider.custom && h('div', null, h('label', { className: 'dshm-lab' }, t('label.baseUrl')),
                   h('input', { className: 'dshm-input', value: draft.baseUrl, onChange: (e) => edit(provider.id, { baseUrl: e.target.value }) })),
                 h('div', null, h('label', { className: 'dshm-lab' }, t('label.model')),
                   h('input', { className: 'dshm-input', value: draft.model, onChange: (e) => edit(provider.id, { model: e.target.value }) }))),
-              provider.keyless === true
-                ? h('div', { className: 'dshm-lab' }, t('key.keylessNote'))
-                : h('div', null, h('label', { className: 'dshm-lab' }, provider.configured ? t('key.keep') : t('key.label')),
+              provider.keyless && !provider.custom
+                ? h('div', { className: 'dshm-lab' }, t('legacy'))
+                : h('div', null, h('label', { className: 'dshm-lab' }, provider.keyless ? t('key.optional') : provider.configured ? t('key.keep') : t('key.label')),
                     h('div', { className: 'dshm-keywrap' },
-                      h('input', { className: 'dshm-input', type: reveal[provider.id] === true ? 'text' : 'password', placeholder: provider.configured ? '••••••••' : t('key.placeholder'), value: draft.key, onChange: (e) => edit(provider.id, { key: e.target.value }) }),
+                      h('input', { className: 'dshm-input', type: reveal[provider.id] === true ? 'text' : 'password', placeholder: provider.keyHint ? '••••••••' : t('key.placeholder'), value: draft.key, onChange: (e) => edit(provider.id, { key: e.target.value }) }),
                       h('button', { className: 'dshm-eye', type: 'button', title: reveal[provider.id] === true ? t('key.hide') : t('key.show'), onClick: () => toggleReveal(provider.id) },
                         h(EyeIcon, { open: reveal[provider.id] === true })))),
               h('div', { className: 'dshm-kfoot' },
@@ -655,236 +767,208 @@ window.__ModuleLoader__.load({
         error !== null ? h('div', { className: 'dshm-err' }, error) : null)
     }
 
+    // Keep a submitted job alive when the host temporarily unmounts the page.
+    let studio = { works: loadWorks(), draft: '', pending: null, failure: null }
+    const listeners = new Set()
+    const subscribe = (notify) => { listeners.add(notify); return () => listeners.delete(notify) }
+    function update(patch) {
+      studio = { ...studio, ...patch }
+      if (patch.works) saveWorks(patch.works)
+      for (const notify of listeners) notify()
+    }
+    function addWork(file, fields) {
+      if (!file) throw new Error(t('missing'))
+      const work = {
+        ...fields, file, id: String(Date.now()) + '-' + file.split(/[\\/]/).pop(), at: Date.now(),
+        src: '/media/file?p=' + encodeURIComponent(file),
+      }
+      update({ works: [work, ...studio.works].slice(0, 60) })
+    }
+    async function submit(job) {
+      if (studio.pending) return
+      update({ pending: job, failure: null, draft: studio.draft === job.prompt ? '' : studio.draft })
+      try {
+        const { prompt, size, providerId, modelId } = job
+        const result = await api('/generate', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-dsh-media-action': 'generate' },
+          body: JSON.stringify({ prompt, size, provider: providerId, model: modelId, ratio: job.ratioId }),
+        })
+        addWork(result.file, { ...job, title: titleOf(prompt), model: result.model || job.model, size: result.size ?? size })
+      } catch (error) {
+        update({ failure: { message: error.message, job }, draft: studio.draft || job.prompt })
+      } finally { update({ pending: null }) }
+    }
+
     function MediaPage() {
       useLocale()
-      const [tab, setTab] = React.useState('generate')
+      const { works, draft, pending, failure } = React.useSyncExternalStore(subscribe, () => studio)
+      const [tab, setTab] = React.useState(works.length || pending || failure ? 'works' : 'ideas')
+      const [settings, setSettings] = React.useState(false)
       const [status, setStatus] = React.useState(null)
-      const [statusError, setStatusError] = React.useState(null)
-      const [prompt, setPrompt] = React.useState('')
-      const [busy, setBusy] = React.useState(false)
-      const [error, setError] = React.useState(null)
-      const [works, setWorks] = React.useState(loadWorks)
-      const [current, setCurrent] = React.useState(() => loadWorks()[0] ?? null)
-      const [selected, setSelected] = React.useState(() => loadWorks()[0]?.id ?? '')
-      const [zoom, setZoom] = React.useState(null)
-      React.useEffect(() => {
-        if (zoom === null) return undefined
-        const close = (event) => { if (event.key === 'Escape') setZoom(null) }
-        document.addEventListener('keydown', close)
-        return () => document.removeEventListener('keydown', close)
-      }, [zoom])
-      const [providerId, setProviderId] = React.useState(() => readPick().providerId ?? '')
-      const [modelId, setModelId] = React.useState(() => readPick().modelId ?? '')
-      const [ratio, setRatio] = React.useState(() => RATIOS.find((item) => item.id === readPick().ratio) ?? RATIOS[3])
-      const [tier, setTier] = React.useState(() => readPick().tier ?? '1K')
-      // Only one popover is open at a time; they overlap otherwise.
-      const [openPick, setOpenPick] = React.useState('')
-
+      const [offline, setOffline] = React.useState(false)
+      const [selected, select] = React.useState('')
+      const [incoming, setIncoming] = React.useState(null)
+      const [warning, warn] = React.useState('')
+      const [pick, setPick] = React.useState(readPick)
+      const scroll = React.useRef(null)
+      const input = React.useRef(null)
+      const chooser = React.useRef(null)
+      const dock = React.useRef(null)
       const refresh = React.useCallback(() => {
-        setStatusError(null)
-        api('/status').then(setStatus).catch((e) => setStatusError(e.message))
+        setOffline(false)
+        api('/status').then(setStatus).catch(() => { setOffline(true); setStatus(null) })
       }, [])
-      React.useEffect(() => { if (tab === 'generate') refresh() }, [tab, refresh])
+      React.useEffect(refresh, [refresh])
       React.useEffect(() => {
-        try {
-          localStorage.setItem(PICK_KEY, JSON.stringify({ providerId, modelId, ratio: ratio.id, tier }))
-        } catch { /* private mode: remembering is a nicety, not a requirement */ }
-      }, [providerId, modelId, ratio, tier])
-
-      const limit = status?.quota?.limit ?? 5
-      // Quota is per day, not per lifetime: yesterday's work must not lock the panel.
-      const today = new Date().toDateString()
-      const usedToday = works.filter((work) => new Date(work.at).toDateString() === today).length
-      const left = Math.max(0, limit - usedToday)
-      const empty = prompt.trim() === ''
-      const imageProviders = (status?.providers ?? []).filter((provider) => String(provider.role ?? '').startsWith('生图'))
-      const active = imageProviders.find((provider) => provider.id === providerId && provider.configured)
-        ?? imageProviders.find((provider) => provider.configured)
-        ?? null
-      const modelsOf = (provider) => Array.isArray(provider?.models) && provider.models.length > 0
-        ? provider.models
-        : [{ id: provider?.model ?? '', label: provider?.label ?? '', desc: '', maxEdge: 1024 }]
-      const activeModel = active === null ? null : (modelsOf(active).find((model) => model.id === modelId) ?? modelsOf(active)[0])
-      const size = active === null ? '' : sizeOf(ratio, tier, activeModel?.maxEdge)
-      // A model swap can leave the tier above what the new model supports; fall back instead of pretending.
+        try { localStorage.setItem(PICK_KEY, JSON.stringify(pick)) } catch { /* Optional in private mode. */ }
+      }, [pick])
       React.useEffect(() => {
-        const ceiling = activeModel?.maxEdge ?? 1024
-        if ((TIERS.find(([id]) => id === tier)?.[1] ?? 1024) > ceiling) setTier('1K')
-      }, [activeModel, tier])
-      const sizeLabel = size === '' ? t('size.auto') : size.replace('x', '×')
-
-      const generate = React.useCallback(async () => {
-        if (busy || empty || left === 0) return
-        setBusy(true); setError(null)
-        try {
-          const result = await api('/generate', {
-            method: 'POST',
-            body: JSON.stringify({ prompt, size, provider: active?.id ?? '', model: activeModel?.id ?? '' }),
-          })
-          const work = {
-            id: String(Date.now()), title: titleOf(prompt), prompt, size,
-            model: result.model ?? active?.label ?? t('model.unknown'), at: Date.now(),
-            src: `/media/file?p=${encodeURIComponent(result.file)}`,
-            file: result.file,
-            providerId: active?.id ?? '', modelId: activeModel?.id ?? '',
-            ratioId: ratio.id, tier,
-          }
-          const next = [work, ...works]
-          setWorks(next); saveWorks(next); setCurrent(work); setSelected(work.id)
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setBusy(false)
+        if (!incoming) return
+        return () => URL.revokeObjectURL(incoming.src)
+      }, [incoming])
+      React.useLayoutEffect(() => {
+        if (settings) return
+        const field = input.current
+        const footer = dock.current
+        const resize = () => {
+          field.style.height = 'auto'
+          field.style.height = field.scrollHeight + 'px'
+          if (scroll.current) scroll.current.style.paddingBottom = footer.offsetHeight + 'px'
         }
-      }, [busy, empty, left, prompt, works, active, activeModel, size, ratio.id, tier])
+        resize()
+        const observer = new ResizeObserver(resize)
+        observer.observe(footer)
+        return () => observer.disconnect()
+      }, [draft, settings])
+      React.useLayoutEffect(() => {
+        scroll.current.scrollTop = 0
+        if (settings) scroll.current.style.paddingBottom = ''
+      }, [tab, settings])
 
-      /** Put a finished work's settings back into the composer. */
+      const providers = (status?.providers || []).filter((p) => p.role?.startsWith('生图'))
+      const active = providers.find((p) => p.configured && p.id === pick.providerId)
+      const models = active ? modelsOf(active) : []
+      const model = pick.modelId ? models.find((m) => m.id === pick.modelId) : models[0]
+      const choose = (providerId, modelId) => {
+        warn('')
+        update({ failure: null })
+        setPick({ ...pick, providerId, modelId })
+      }
+      const ratio = RATIOS.find((r) => r.id === pick.ratio) || RATIOS[3]
+      const tier = TIERS.find(([id, edge]) => id === pick.tier && edge <= model?.maxEdge)?.[0] || '1K'
+      const size = active?.id === 'doubao-cli' || active?.fixedSize ? '' : sizeOf(ratio, tier, model?.maxEdge)
+      const blocked = !model || !!pending
+      const ideas = tab === 'ideas'
+      const items = ideas ? IDEAS.map(([id, zh, en, promptZh, promptEn]) => ({
+        id, idea: true, model: 'Kolors', title: englishNow() ? en : zh,
+        prompt: englishNow() ? promptEn : promptZh, src: '/media/example?id=' + id,
+      })) : works
+      const index = items.findIndex((entry) => entry.id === selected)
+      const item = incoming || items[index]
+      const close = () => { select(''); setIncoming(null) }
       const reuse = (work) => {
-        setPrompt(String(work.prompt ?? ''))
-        if (work.providerId !== undefined && work.providerId !== '') setProviderId(work.providerId)
-        if (work.modelId !== undefined && work.modelId !== '') setModelId(work.modelId)
-        const shape = RATIOS.find((item) => item.id === work.ratioId)
-        if (shape !== undefined) setRatio(shape)
-        if (typeof work.tier === 'string' && work.tier !== '') setTier(work.tier)
-        setTab('generate')
-      }
-
-      /** Drop the list entry, then the file it points at. */
-      const removeWork = async (work) => {
-        if (typeof work.file === 'string' && work.file !== '') {
-          try {
-            await api('/delete', { method: 'POST', body: JSON.stringify({ file: work.file }) })
-          } catch { /* the entry still leaves the list; the file is only left behind */ }
+        close()
+        if (work.providerId) {
+          const available = providers.some((p) => p.id === work.providerId && p.configured && modelsOf(p).some((m) => m.id === work.modelId))
+          if (!available) warn(t('model.changed'))
+          setPick({ providerId: work.providerId, modelId: work.modelId, ratio: work.ratioId, tier: work.tier })
         }
-        const next = works.filter((item) => item.id !== work.id)
-        setWorks(next); saveWorks(next)
-        if (selected === work.id) setSelected(next[0]?.id ?? '')
-        if (current !== null && current.id === work.id) setCurrent(next[0] ?? null)
+        update({ draft: work.prompt, failure: null })
+        requestAnimationFrame(() => input.current?.focus())
       }
-
+      const remove = async () => {
+        if (item.file) await api('/delete', { method: 'POST', body: JSON.stringify({ file: item.file }) })
+        update({ works: studio.works.filter((work) => work.id !== item.id) })
+      }
+      const showWorks = () => { setTab('works'); scroll.current.scrollTop = 0 }
+      const generate = () => {
+        if (blocked || !draft.trim()) return
+        warn('')
+        showWorks()
+        submit({ prompt: draft, size, model: model.label, providerId: active.id, modelId: model.id, ratioId: ratio.id, tier })
+      }
+      const openFile = async (e) => {
+        const file = e.target.files[0]
+        e.target.value = ''
+        if (!file) return
+        warn('')
+        try {
+          if (file.size > 20 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error()
+          const bitmap = await createImageBitmap(file)
+          const size = bitmap.width + 'x' + bitmap.height
+          bitmap.close()
+          setIncoming({ title: file.name, size, imported: true, blob: file, src: URL.createObjectURL(file) })
+        } catch { warn(t('import.invalid')) }
+      }
+      const saveImport = async (prompt) => {
+        const { blob, title, size } = incoming
+        const { file } = await api('/import', { method: 'POST', headers: { 'content-type': blob.type }, body: blob })
+        addWork(file, { title: prompt ? titleOf(prompt) : title, size, prompt, imported: true })
+        showWorks()
+      }
+      const statusText = offline ? t('state.offline') : t('state.reading')
       const head = h('div', { className: 'dshm-head' },
-        h('div', null,
-          h('h1', null, t('title')),
-          h('p', null, t('subtitle'))),
-        h('span', { className: 'dshm-quota' },
-          statusError !== null ? t('state.offline') : status === null ? t('state.reading') : t('quota.left', { n: left })))
-
-      const tabs = h('div', { className: 'dshm-tabs' }, TABS.map((id) =>
-        h('button', { key: id, className: 'dshm-tab', 'data-on': String(tab === id), onClick: () => setTab(id) }, t('tab.' + id))))
-
-      let body
-      if (tab === 'generate') {
-        // One result, framed at the ratio that was asked for while it is still running.
-        const shape = ratio.w === 0 ? 1 : ratio.w / ratio.h
-        const right = error !== null
-          ? h('div', { className: 'dshm-note' }, h('b', null, t('error.title')), error,
-              h('div', { style: { marginTop: 14 } },
-                h('button', { className: 'dshm-cta', style: { width: 'auto', padding: '0 20px', marginTop: 0 }, onClick: generate }, t('retry'))))
-          : busy
-            ? h('div', null,
-                h('div', { className: 'dshm-shot dshm-skel', style: { aspectRatio: String(shape) } }),
-                h('div', { className: 'dshm-label' },
-                  h('div', { className: 'top' },
-                    h('span', { className: 'dshm-no' }, t('generate.running')),
-                    h('span', { className: 'dshm-no' }, sizeLabel)),
-                  h('div', { className: 'dshm-spec' }, t('note.busy'))))
-            : current !== null
-              ? h(Proof, {
-                  work: current, mode: 'result', index: 0, total: works.length,
-                  onOpen: () => { setSelected(current.id); setTab('works') },
-                  onZoom: setZoom,
-                })
-              : h('div', { className: 'dshm-note' },
-                  h('b', null, t('empty.works')),
-                  t('empty.generate.body'))
-
-        body = h('div', { className: 'dshm-split' },
-          h('div', null,
+        settings && iconButton('left', t('title'), () => setSettings(false)),
+        h('h1', null, t(settings ? 'tab.keys' : 'title')),
+        offline ? h('button', { className: 'dshm-pill', onClick: refresh }, statusText, t('retry'))
+          : !status && h('small', null, statusText),
+        !settings && h('button', { className: 'dshm-pill dshm-line', onClick: () => setSettings(true), 'aria-label': t('tab.keys'), title: t('tab.keys') },
+          icon('tune', 16), h('span', null, t('tab.keys'))))
+      const tabs = h('div', { className: 'dshm-tabs' }, ['ideas', 'works'].map((id) =>
+        h('button', { key: id, className: 'dshm-pill', 'aria-pressed': id === tab, onClick: () => setTab(id) },
+          t('tab.' + id), id === 'works' && (pending ? h('span', { className: 'dshm-spinner', 'aria-label': t('generate.running') })
+            : works.length > 0 && h('span', { className: 'dshm-count' }, works.length)))))
+      const grid = !items.length && !pending
+        ? h('div', { className: 'dshm-empty' }, icon('frame', 34),
+            h('strong', null, t('empty.works')), t('empty.works.body'),
+            h('button', { className: 'dshm-pill dshm-line', onClick: () => setTab('ideas') }, t('browse')))
+        : h('div', { className: 'dshm-grid', 'data-ideas': ideas },
+            !ideas && pending && h('div', { className: 'dshm-tile dshm-pending', role: 'status' },
+              h('span', { className: 'dshm-spinner' }), t('generate.running'), h('small', null, modelLabel({ label: pending.model }))),
+            items.map((entry) => h(Tile, { key: entry.id, item: entry, onOpen: () => select(entry.id), onReuse: () => reuse(entry) })))
+      const sendLabel = pending ? t('generate.running') : t('generate')
+      const composer = h('div', { className: 'dshm-dock', ref: dock },
+        h('div', { className: 'dshm-box' },
+          (warning || failure) && h('div', { className: 'dshm-alert', role: 'alert' },
+            h('span', null, warning || t('error.title') + ' ' + failure.message),
+            !warning && failure && h('button', {
+              disabled: blocked, title: failure.job.prompt,
+              onClick: () => { showWorks(); submit(failure.job) },
+            }, t('retry')),
+            iconButton('close', t('zoom.close'), () => warning ? warn('') : update({ failure: null }))),
+          h('div', { className: 'dshm-bar' },
+            h('input', { type: 'file', ref: chooser, hidden: true, accept: 'image/png,image/jpeg,image/webp', onChange: openFile }),
+            iconButton('plus', t('import'), () => chooser.current.click()),
             h('textarea', {
-              className: 'dshm-field',
-              placeholder: t('placeholder.prompt'),
-              value: prompt,
-              onChange: (e) => setPrompt(e.target.value),
-              onKeyDown: (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generate() },
+              className: 'dshm-field', ref: input, rows: 1, value: draft, placeholder: t('placeholder.prompt'),
+              'aria-label': t('placeholder.prompt'), onChange: (e) => update({ draft: e.target.value }),
+              onKeyDown: (e) => {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); generate() }
+              },
             }),
-            h('div', { className: 'dshm-pickers' },
-              h(Picker, {
-                value: status === null ? t('state.reading') : active === null ? t('model.notConfigured') : (activeModel?.label ?? active.label),
-                options: imageProviders.length === 0
-                  ? [{ id: 'none', label: t('provider.pickFirst'), disabled: true }]
-                  : imageProviders.flatMap((provider) => modelsOf(provider).map((model) => ({
-                      id: `${provider.id}|${model.id}`,
-                      label: model.label,
-                      desc: [provider.label, englishNow() ? (model.descEn ?? model.desc) : model.desc].filter(Boolean).join(' · '),
-                      current: active !== null && active.id === provider.id && activeModel?.id === model.id,
-                      disabled: !provider.configured,
-                    }))),
-                onPick: (option) => {
-                  const [nextProvider, nextModel] = String(option.id).split('|')
-                  setProviderId(nextProvider)
-                  setModelId(nextModel)
-                },
-                open: openPick === 'model',
-                setOpen: (next) => setOpenPick(next ? 'model' : ''),
-              }),
-              h(RatioPicker, {
-                value: ratio,
-                onPick: setRatio,
-                open: openPick === 'ratio',
-                setOpen: (next) => setOpenPick(next ? 'ratio' : ''),
-              }),
-              h(Picker, {
-                value: tier,
-                options: TIERS.map(([id, edge]) => {
-                  const ceiling = activeModel?.maxEdge ?? 1024
-                  return edge > ceiling
-                    ? { id, label: id, hint: t('tier.ceiling', { n: ceiling }), disabled: true }
-                    : { id, label: id, current: id === tier, hint: t('tier.edge', { n: edge }) }
-                }),
-                onPick: (option) => setTier(option.id),
-                open: openPick === 'tier',
-                setOpen: (next) => setOpenPick(next ? 'tier' : ''),
-              }),
-              h('span', { className: 'dshm-size' }, sizeLabel)),
-            h('button', { className: 'dshm-cta', disabled: busy || empty || left === 0, onClick: generate },
-              busy ? t('generate.running') : left === 0 ? t('quota.none') : t('generate')),
-            h('div', { className: 'dshm-hint' }, t('hint'))),
-          h('div', null, right))
-      } else if (tab === 'works') {
-        const picked = works.find((work) => work.id === selected) ?? works[0] ?? null
-        const pickedIndex = picked === null ? -1 : works.findIndex((work) => work.id === picked.id)
-        body = works.length === 0
-          ? h('div', { className: 'dshm-note', style: { marginTop: 24 } }, h('b', null, t('empty.works')), t('empty.works.body'),
-              h('div', { style: { marginTop: 14 } },
-                h('button', { className: 'dshm-cta', style: { width: 'auto', padding: '0 20px', marginTop: 0 }, onClick: () => setTab('generate') }, t('go.generate'))))
-          : h('div', { className: 'dshm-works' },
-              h('div', { className: 'dshm-grid' }, works.map((work, index) =>
-                h('button', {
-                  key: work.id, className: 'dshm-work', title: work.prompt,
-                  'data-on': String(picked !== null && picked.id === work.id),
-                  onClick: () => setSelected(work.id),
-                },
-                  h('div', { className: 'im' }, h('img', { src: work.src, alt: work.title })),
-                  h('div', { className: 't' }, work.title),
-                  h('div', { className: 'm' }, `No. ${frameNo(index, works.length)} · ${work.size === '' ? t('work.defaultSize') : String(work.size).replace('x', '×')}`)))),
-              h(Proof, {
-                work: picked, mode: 'detail', index: pickedIndex, total: works.length,
-                onReuse: reuse, onDelete: removeWork, onZoom: setZoom,
-              }))
-      } else {
-        body = h(KeysTab, { status, onSaved: refresh })
-      }
-
+            h(Controls, {
+              providers, active, model, ratio, tier, size, loading: !status && !offline,
+              onModel: choose,
+              setRatio: (r) => setPick({ ...pick, ratio: r.id }), setTier: (tier) => setPick({ ...pick, tier }),
+              settings: () => setSettings(true),
+            }),
+            h('button', {
+              className: 'dshm-send', disabled: blocked || !draft.trim(), title: sendLabel + ' · ⌘ / Ctrl + Enter',
+              'aria-label': sendLabel, onClick: generate,
+            }, pending ? h('span', { className: 'dshm-spinner' }) : icon('send', 21)))))
       return h('div', { className: 'dshm-page' },
-        h('div', { className: 'dshm-inner' }, head, tabs, body),
-        zoom === null
-          ? null
-          : h('div', { className: 'dshm-zoom', onClick: () => setZoom(null) },
-              h('img', { src: zoom.src, alt: zoom.title }),
-              h('div', { className: 'dshm-zoombar', onClick: (event) => event.stopPropagation() },
-                h('span', null, zoom.title),
-                h('a', { href: zoom.src, target: '_blank', rel: 'noreferrer' }, t('zoom.open')),
-                h('button', { type: 'button', onClick: () => setZoom(null) }, t('zoom.close')))))
+        h('div', { ref: scroll, className: 'dshm-scroll' },
+          h('div', { className: settings ? 'dshm-settings' : 'dshm-inner' }, head,
+            settings ? h(KeysTab, {
+              status, onSaved: refresh, selected: active?.id,
+              choose: (provider) => { choose(provider.id, provider.model); setSettings(false) },
+            }) : h(React.Fragment, null, tabs, grid))),
+        !settings && composer,
+        item && h(Viewer, {
+          key: item.id || 'import', item, count: items.length, index, close, remove, saveImport, reuse: () => reuse(item),
+          move: (delta) => select(items[(index + delta + items.length) % items.length].id),
+        }))
     }
 
     function apply(ctx) {

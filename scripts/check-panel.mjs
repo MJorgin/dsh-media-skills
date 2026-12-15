@@ -114,3 +114,16 @@ test('python failures turn into one readable sentence', () => {
 })
 
 process.on('exit', () => rmSync(home, { recursive: true, force: true }))
+
+test('user credentials stay bound to a trusted endpoint', async () => {
+  const { addCustomProvider, saveProvider, readSettings } = await import('../index.js')
+  const label = 'test-only'
+  assert.throws(() => addCustomProvider({ label, baseUrl: 'http://example.com', key: 'secret' }), /HTTPS/)
+  assert.throws(() => addCustomProvider({ label, baseUrl: 'https://user:pass@example.com' }), /登录信息/)
+  assert.throws(() => saveProvider({ id: 'siliconflow', key: 'line\nOTHER=unexpected' }), /无效/)
+  const baseUrl = 'https://example.com/v1'
+  const { id } = addCustomProvider({ label, baseUrl, key: 'test-secret' })
+  assert.throws(() => saveProvider({ id, baseUrl: 'https://other.example/v1' }), /重新填写/)
+  assert.equal(readSettings().custom.find(row => row.id === id).baseUrl, baseUrl)
+  assert.equal(JSON.stringify(mediaStatus()).includes('test-secret'), false)
+})

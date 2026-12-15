@@ -20,13 +20,9 @@ python3 scripts/generate.py "云海中的中国宫殿，写实电影感，气势
 python3 scripts/generate.py "简洁科技感产品发布会背景，深蓝渐变" banner.png 2752x1536
 ```
 
-## 没有 Key 也能用
+## 桌面端生图
 
-Pollinations 不需要注册也不需要 Key（同一 IP 每 45 秒一张，最大 768×768，角落有小 logo）：
-
-```bash
-MEDIA_API_URL=https://image.pollinations.ai/prompt python3 scripts/generate.py "..." out.png 1:1
-```
+用户指定豆包或本机生图时，请保持指定的渠道。桌面端通过「图像 → 底部模型菜单」切换到豆包 CLI 或本地 SD WebUI。豆包需要先在官方 CLI 登录，按账号实际额度使用。本机模型需开启 WebUI 的 `--api`。这两条路径由桌面插件调用，Python 脚本只处理 API 服务商。不要在指定渠道不可用时自动切换到其他账号或付费服务商。
 
 ## 密钥边界
 
@@ -41,7 +37,7 @@ Key 只从环境变量、`~/.dsh/secrets/media-tools.env`（权限 600）或旧�
 
 ## 选择服务商
 
-脚本默认按 key 是否存在自动挑。要指定服务商，用环境变量（面板里选的服务商和模型，走的就是这几个变量）：
+独立脚本默认按 Key 是否存在选择服务商。可以通过环境变量指定 API 服务商。
 
 ```bash
 MEDIA_PROVIDER=siliconflow python3 scripts/generate.py "..." out.png 16:9   # 指定内置服务商
@@ -52,12 +48,12 @@ MEDIA_API_URL=https://api.example.com/v1/images/generations \
 MEDIA_API_KEY=sk-... MEDIA_MODEL=my-model \
 python3 scripts/generate.py "..." out.png 1024x1024
 
-# 免 Key 的 Pollinations（同一 IP 每 45 秒一张，最大 768×768，右下角带它的小 logo）
+# Pollinations 旧接口，匿名请求可能只能读取缓存
 MEDIA_API_URL=https://image.pollinations.ai/prompt \
 python3 scripts/generate.py "..." out.jpg 1024x576
 ```
 
-自定义端点不填 `MEDIA_API_KEY` 时不发 `Authorization` 头，所以像 Pollinations 这种不需要 Key 的服务也能直接接。
+自定义端点不填 `MEDIA_API_KEY` 时不发 `Authorization` 头。
 
 尺寸可以写比例简写（`16:9`）、精确像素（`1024x576`），或者不传 —— 不传时由服务商决定画布大小。
 

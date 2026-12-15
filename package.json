@@ -1,7 +1,7 @@
 {
   "name": "dsh-media-skills",
   "version": "0.7.1",
-  "description": "Free image reading and generation for DeepSeek Harness: vision QA, illustration generation, provider fallback, no bundled keys, and an Images page in the sidebar (desktop 0.2.1+) with model, ratio and 1K–4K pickers, in Chinese or English.",
+  "description": "Image workspace for DeepSeek Harness Desktop. Generate with Doubao CLI, local SD WebUI or a configured provider. Import images, reuse prompts and review screenshots.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -9,13 +9,15 @@
     "./client": "./client.js"
   },
   "scripts": {
-    "check:node": "node scripts/check-dsh-manifest.mjs && node scripts/check-dsh-bundle.mjs && node scripts/check-docs-links.mjs && node --check index.js && node --check client.js && node --test scripts/check-panel.mjs scripts/check-routes.mjs",
+    "check:node": "node scripts/check-dsh-manifest.mjs && node scripts/check-dsh-bundle.mjs && node scripts/check-docs-links.mjs && node --check index.js && node --check client.js && node --check desktop.js && node --test scripts/check-panel.mjs scripts/check-routes.mjs scripts/check-desktop.mjs",
     "check:python": "node scripts/check-python.mjs",
     "test": "npm run check:node && npm run check:python"
   },
   "files": [
     "index.js",
+    "desktop.js",
     "client.js",
+    "examples/generated/*.jpg",
     "cordis.patch.yml",
     "skills",
     "scripts",

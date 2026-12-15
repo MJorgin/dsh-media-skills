@@ -8,6 +8,7 @@ Provider selection:
 MEDIA_MODEL overrides the model id in every case.
 """
 import json, os, sys, urllib.error, urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path
 
 SILICONFLOW_URL = "https://api.siliconflow.cn/v1/images/generations"
@@ -123,10 +124,10 @@ def pick_image_url(payload):
                 return first["url"]
             if first.get("b64_json"):
                 return "data:image/png;base64," + first["b64_json"]
-    raise SystemExit("接口没有返回图片地址：" + json.dumps(payload, ensure_ascii=False)[:300])
+    raise SystemExit("接口没有返回有效图片。")
 
 def pollinations_params(size):
-    """Pollinations caps the free tier at 768x768 of area; scale down instead of taking a 402."""
+    """Keep requests to the legacy endpoint within its historical area limit."""
     width, height = (int(n) for n in (ratio_to_size(size) or "768x768").split("x"))
     ceiling = 768 * 768
     if width * height > ceiling:
@@ -135,7 +136,7 @@ def pollinations_params(size):
     return width, height
 
 def generate_pollinations(prompt, out, size, base):
-    """Pollinations serves one JPEG per GET, no key; one image per IP every 45 seconds."""
+    """Legacy endpoint. Anonymous requests may be limited to cached images."""
     import random
     from urllib.parse import quote
     width, height = pollinations_params(size)
@@ -147,9 +148,16 @@ def generate_pollinations(prompt, out, size, base):
             Path(out).write_bytes(r.read())
     except urllib.error.HTTPError as error:
         if error.code == 402:
-            sys.exit("Pollinations 排队中：同一个 IP 每 45 秒只能出一张，等一会儿再试。")
+            sys.exit("Pollinations 旧接口无法提供新图，请检查服务商额度或选择其他模型。")
         raise SystemExit(f"Pollinations 返回 {error.code}：{error.reason}")
     print("done:", out)
+
+class NoCredentialRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward a user-supplied bearer token across redirects."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.has_header("Authorization"):
+            raise SystemExit("生图接口返回重定向，请直接配置最终 HTTPS 地址。")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def generate_custom(prompt, out, size):
     """Any OpenAI-compatible /images/generations endpoint the panel configured."""
@@ -157,11 +165,11 @@ def generate_custom(prompt, out, size):
     key = os.environ.get("MEDIA_API_KEY", "").strip()
     model = os.environ.get("MEDIA_MODEL", "").strip()
     if not url:
-        sys.exit("自定义提供方缺少地址，请在面板的「生图 Key」里补上。")
-    if "image.pollinations.ai" in url:
+        sys.exit("自定义提供方缺少地址，请在面板的「生图设置」里补上。")
+    if urlsplit(url).hostname == "image.pollinations.ai":
         generate_pollinations(prompt, out, size, url)
         return
-    if "api.cloudflare.com" in url or "/ai/run/" in url:
+    if urlsplit(url).hostname == "api.cloudflare.com" and "/ai/run/" in urlsplit(url).path:
         # Workers AI takes its own shape: no model field (it is in the URL), no size.
         body = {"prompt": prompt, "steps": 4}
     else:
@@ -172,13 +180,15 @@ def generate_custom(prompt, out, size):
     req = urllib.request.Request(url,
         data=json.dumps(body).encode(),
         headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with urllib.request.build_opener(NoCredentialRedirect()).open(req, timeout=300) as r:
         data = json.load(r)
     target = pick_image_url(data)
     if target.startswith("data:"):
         import base64
         Path(out).write_bytes(base64.b64decode(target.split(",", 1)[1]))
     else:
+        if urlsplit(target).scheme not in ("https", "http"):
+            raise SystemExit("图片链接无效。")
         urllib.request.urlretrieve(target, out)
     print("done:", out)
 

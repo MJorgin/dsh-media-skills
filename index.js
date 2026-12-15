@@ -1,5 +1,5 @@
 /**
- * DeepSeek Harness v0.1.6+ runtime bundle for free media skills.
+ * DeepSeek Harness v0.1.6+ runtime bundle for media skills.
  *
  * Runtime-verified against desktop 0.2.0-rc.2; the same contract was
  * source-checked against upstream tag dsh-v0.2.1-alpha.2.
@@ -23,7 +23,9 @@ import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { desktopProviders, desktopRequest, desktopGenerate, IMAGE_LIMIT } from './desktop.js'
 
 const PROVIDER_NAME = 'dsh-media-skills'
 const SKILL_NAMES = ['vision-review', 'media-tools']
@@ -139,11 +141,11 @@ const PROVIDERS = [
     ],
   },
   {
-    id: 'pollinations', label: 'Pollinations', env: '', role: '生图 · 免 Key',
+    id: 'pollinations', label: 'Pollinations', env: '', role: '生图 · 旧接口',
     baseUrl: 'https://image.pollinations.ai/prompt', model: 'flux',
     docs: 'https://pollinations.ai', keyless: true,
     models: [
-      { id: 'flux', label: 'Flux', desc: '不用注册，每 45 秒一张', descEn: 'No signup, one every 45 seconds', maxEdge: 768 },
+      { id: 'flux', label: 'Flux', desc: '旧接口，可能只能读取缓存', descEn: 'Legacy endpoint, may only serve cached images', maxEdge: 768 },
     ],
   },
   {
@@ -227,7 +229,7 @@ function withOverrideModel(models, override) {
   return [{ id, label: id, desc: '自定义模型', descEn: 'Custom model', maxEdge: 4096 }, ...models]
 }
 
-/** Provider table plus the package version, for the panel's 生图 Key tab. */
+/** Image settings and model choices. Secrets never enter the client. */
 export function mediaStatus() {
   const secrets = secretsOf()
   const settings = readSettings()
@@ -262,6 +264,7 @@ export function mediaStatus() {
     providers.push({
       id: custom.id, label: custom.label, role: '生图 · 自定义',
       baseUrl: custom.baseUrl, model: custom.model, docs: custom.docs ?? '',
+      fixedSize: /^https:\/\/api\.cloudflare\.com\/client\/v4\/accounts\/[^/]+\/ai\/run\//.test(custom.baseUrl),
       models: custom.model === undefined || custom.model === ''
         ? []
         : [{ id: custom.model, label: custom.model, desc: '自定义提供方', maxEdge: 4096 }],
@@ -272,8 +275,7 @@ export function mediaStatus() {
   return {
     ok: true,
     version: JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version,
-    providers,
-    quota: { limit: 5 },
+    providers: [...desktopProviders(), ...providers],
   }
 }
 
@@ -287,6 +289,7 @@ export function saveProvider(input) {
   const baseUrl = String(input?.baseUrl ?? '').trim()
   const model = String(input?.model ?? '').trim()
   const key = typeof input?.key === 'string' ? input.key.trim() : ''
+  if (/[\r\n\0]/.test(key)) throw new Error('Key 格式无效。')
 
   if (preset !== undefined) {
     providers[id] = { ...(providers[id] ?? {}) }
@@ -303,6 +306,10 @@ export function saveProvider(input) {
   const custom = Array.isArray(settings.custom) ? settings.custom : []
   const index = custom.findIndex((row) => row.id === id)
   if (index === -1) throw new Error('找不到这个自定义提供方。')
+  if (baseUrl && baseUrl !== custom[index].baseUrl && custom[index].key && !key) {
+    throw new Error('更换地址时请重新填写 Key，避免把旧 Key 发送到新地址。')
+  }
+  validateEndpoint(baseUrl || custom[index].baseUrl, key || custom[index].key)
   custom[index] = {
     ...custom[index],
     baseUrl: baseUrl === '' ? custom[index].baseUrl : baseUrl,
@@ -314,11 +321,22 @@ export function saveProvider(input) {
   return { ok: true }
 }
 
+function validateEndpoint(value, key) {
+  let url
+  try { url = new URL(value) } catch { throw new Error('请填写完整的服务地址。') }
+  const local = ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname)
+  if (url.username || url.password || !['http:', 'https:'].includes(url.protocol) ||
+      (key && !local && url.protocol !== 'https:')) {
+    throw new Error('请使用不含登录信息的地址，远程 Key 仅可通过 HTTPS 发送。')
+  }
+}
+
 /** Add a custom OpenAI-compatible provider row. */
 export function addCustomProvider(input) {
   const label = String(input?.label ?? '').trim()
   const baseUrl = String(input?.baseUrl ?? '').trim()
   if (label === '' || baseUrl === '') throw new Error('名称和地址都要填。')
+  validateEndpoint(baseUrl, input?.key)
   const settings = readSettings()
   const custom = Array.isArray(settings.custom) ? settings.custom : []
   const id = `custom-${Date.now()}`
@@ -349,10 +367,11 @@ export function originAllowed(req) {
 export function resolveProvider(id, model) {
   const settings = readSettings()
   const status = mediaStatus()
-  const candidates = status.providers.filter((provider) => provider.role.startsWith('生图'))
+  const candidates = status.providers.filter((provider) => !provider.desktop && provider.role.startsWith('生图'))
   const wanted = candidates.find((provider) => provider.id === id)
+  if (id && !wanted) throw new Error('所选生图服务不可用，请重新选择。')
   const target = wanted ?? candidates.find((provider) => provider.configured)
-  if (target === undefined) throw new Error('还没有可用的生图 Key，先去「生图 Key」配置一个。')
+  if (target === undefined) throw new Error('请先在「生图设置」中选择可用服务。')
   if (!target.configured) throw new Error(`${target.label} 还没配置 Key。`)
   const models = Array.isArray(target.models) ? target.models : []
   const picked = models.find((item) => item.id === model) ?? models.find((item) => item.id === target.model) ?? null
@@ -371,6 +390,7 @@ export function resolveProvider(id, model) {
     const row = (Array.isArray(settings.custom) ? settings.custom : []).find((item) => item.id === target.id)
     if (row === undefined) throw new Error(`${target.label} 还没配置地址。`)
     const key = row.key === undefined ? '' : String(row.key).trim()
+    validateEndpoint(row.baseUrl, key)
     return {
       label: target.label,
       model: chosen,
@@ -389,6 +409,7 @@ export function resolveProvider(id, model) {
 export function joinEndpoint(baseUrl) {
   const trimmed = String(baseUrl ?? '').trim().replace(/\/+$/, '')
   if (trimmed === '') return ''
+  if (/^https:\/\/api\.cloudflare\.com\/client\/v4\/accounts\/[^/]+\/ai\/run\//.test(trimmed)) return trimmed
   if (/\/images\/generations$/.test(trimmed)) return trimmed
   return `${trimmed}/images/generations`
 }
@@ -398,7 +419,11 @@ export function runGenerate({ prompt, size, out, env = {}, timeoutMs = 180_000 }
   const script = fileURLToPath(new URL('./skills/media-tools/scripts/generate.py', import.meta.url))
   return new Promise((resolve) => {
     let stderr = ''
-    const child = spawn('python3', [script, prompt, out, size], { cwd: dirname(script), env: { ...process.env, ...env } })
+    // Ambient overrides must not redirect a selected provider or attach an
+    // unrelated credential to a keyless endpoint.
+    const childEnv = { ...process.env }
+    for (const key of ['MEDIA_API_KEY', 'MEDIA_API_URL', 'MEDIA_MODEL', 'MEDIA_PROVIDER']) delete childEnv[key]
+    const child = spawn('python3', [script, prompt, out, size], { cwd: dirname(script), env: { ...childEnv, ...env } })
     const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs)
     child.stderr.on('data', (chunk) => { stderr += String(chunk) })
     child.on('error', (error) => { clearTimeout(timer); resolve({ ok: false, message: error.message }) })
@@ -432,7 +457,58 @@ export function explainFailure(stderr, code) {
   return last === undefined ? `生成失败（退出码 ${code}）` : last.slice(0, 200)
 }
 
-/** The `/media` prefix handler: status, generate, and the generated file itself. */
+const EXAMPLES = new Set(['cat-astronaut', 'cozy-room', 'cyberpunk', 'fox-forest', 'ink-landscape', 'laptop-poster'])
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }
+
+// The client decodes the image before import. Don't trust its filename, MIME
+// type or a caller-supplied path. Keep the original bytes, including metadata.
+function imageExtension(data) {
+  if (data.length < 24) return null
+  if (data.readBigUInt64BE(0) === 0x89504e470d0a1a0an && data.toString('latin1', 12, 16) === 'IHDR'
+    && data.subarray(-8, -4).toString('latin1') === 'IEND') return 'png'
+  if (data.readUIntBE(0, 3) === 0xffd8ff && data.readUInt16BE(data.length - 2) === 0xffd9) return 'jpg'
+  if (data.toString('latin1', 0, 4) === 'RIFF' && data.readUInt32LE(4) === data.length - 8
+    && data.toString('latin1', 8, 15) === 'WEBPVP8') return 'webp'
+  return null
+}
+
+async function importImage(req, res, root) {
+  const reply = (status, body) => {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
+    res.end(JSON.stringify(body))
+  }
+  const tooLarge = () => reply(413, { ok: false, message: 'Image exceeds 20 MiB' })
+  if (Number(req.headers['content-length']) > IMAGE_LIMIT) return tooLarge()
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > IMAGE_LIMIT) return tooLarge()
+    chunks.push(chunk)
+  }
+  const data = Buffer.concat(chunks)
+  const ext = imageExtension(data)
+  if (!ext || req.headers['content-type'] !== IMAGE_TYPES[ext]) {
+    return reply(415, { ok: false, message: 'Expected a PNG, JPEG or WebP image' })
+  }
+  try {
+    reply(200, { ok: true, file: saveImage(root, data) })
+  } catch {
+    return reply(500, { ok: false, message: 'Could not save the image' })
+  }
+}
+
+function saveImage(root, data) {
+  const ext = imageExtension(data)
+  if (!ext || data.length > IMAGE_LIMIT) throw new Error('返回的图片无效或超过 20 MB。')
+  const dir = join(root, 'uploads', 'media')
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, `${randomUUID()}.${ext}`)
+  writeFileSync(file, data, { flag: 'wx', mode: 0o600 })
+  return file
+}
+
+/** The `/media` prefix handler. */
 export function createMediaHandler({ workspaceRoot } = {}) {
   const root = () => (typeof workspaceRoot === 'function' ? workspaceRoot() : process.cwd())
   return async function mediaHandler(req, res) {
@@ -443,6 +519,20 @@ export function createMediaHandler({ workspaceRoot } = {}) {
     }
     const url = new URL(req.url ?? '/', 'http://localhost')
     const route = url.pathname.slice(MEDIA_PREFIX.length) || '/'
+
+    if (route === '/example' && req.method === 'GET' && EXAMPLES.has(url.searchParams.get('id'))) {
+      try {
+        const image = await readFile(new URL(`./examples/generated/${url.searchParams.get('id')}.jpg`, import.meta.url))
+        res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' })
+        res.end(image)
+      } catch {
+        res.writeHead(404)
+        res.end()
+      }
+      return
+    }
+
+    if (route === '/import' && req.method === 'POST') return importImage(req, res, root())
 
     if (route === '/status' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
@@ -467,8 +557,18 @@ export function createMediaHandler({ workspaceRoot } = {}) {
     }
 
     if (route === '/generate' && req.method === 'POST') {
-      let body = ''
-      for await (const chunk of req) body += String(chunk)
+      let length = 0
+      const chunks = []
+      for await (const chunk of req) {
+        length += chunk.length
+        if (length > 64 * 1024) {
+          res.writeHead(413, { 'content-type': 'application/json' })
+          res.end(JSON.stringify({ ok: false, message: '提示词过长。' }))
+          return
+        }
+        chunks.push(chunk)
+      }
+      const body = Buffer.concat(chunks).toString('utf8')
       let parsed = {}
       try { parsed = JSON.parse(body || '{}') } catch { parsed = {} }
       const prompt = String(parsed.prompt ?? '').trim()
@@ -478,6 +578,27 @@ export function createMediaHandler({ workspaceRoot } = {}) {
         return
       }
       const size = String(parsed.size ?? '1024x1024')
+      if (parsed.provider === 'doubao-cli' || parsed.provider === 'sd-webui') {
+        const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+        if (!desktopRequest(req)) {
+          res.writeHead(403, headers)
+          res.end(JSON.stringify({ ok: false, message: '请从本机 DSH 图像页发起请求。' }))
+          return
+        }
+        const target = desktopProviders().find((p) => p.id === parsed.provider)
+        const workspace = root()
+        try {
+          const data = await desktopGenerate({ provider: target.id, prompt, size, ratio: parsed.ratio ?? 'smart' })
+          const file = saveImage(workspace, data)
+          const actual = file.endsWith('.png') ? data.readUInt32BE(16) + 'x' + data.readUInt32BE(20) : ''
+          res.writeHead(200, headers)
+          res.end(JSON.stringify({ ok: true, file, model: target.label, size: actual }))
+        } catch (error) {
+          res.writeHead(502, headers)
+          res.end(JSON.stringify({ ok: false, message: error.code ? '保存图片失败。' : error.message }))
+        }
+        return
+      }
       let provider
       try {
         provider = resolveProvider(String(parsed.provider ?? ''), String(parsed.model ?? ''))
@@ -540,7 +661,8 @@ export function createMediaHandler({ workspaceRoot } = {}) {
         res.end(JSON.stringify({ ok: false, message: 'file not found' }))
         return
       }
-      res.writeHead(200, { 'content-type': 'image/png', 'content-length': size, 'cache-control': 'no-store' })
+      const mime = target.endsWith('.jpg') ? IMAGE_TYPES.jpg : target.endsWith('.webp') ? IMAGE_TYPES.webp : IMAGE_TYPES.png
+      res.writeHead(200, { 'content-type': mime, 'content-length': size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' })
       createReadStream(target).pipe(res)
       return
     }
