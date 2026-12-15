@@ -32,6 +32,8 @@ If the `dsh` command is available, you can also install or update from npm in a 
 dsh plugin --profile desktop add dsh-media-skills@latest
 ```
 
+Check the installed version in **Plugins**. Some DSH builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new release. If you still see the previous version, retry the update after that window. You can leave the security settings in place.
+
 You can browse examples and import images immediately. Generating requires a provider. The plugin does not install Doubao CLI or download model weights. Each user signs in with their own account.
 
 1. Open **Images** in the sidebar. Click **Choose model** or the current model name next to the send arrow.
