@@ -1,7 +1,7 @@
 {
   "name": "dsh-media-skills",
   "version": "0.8.0",
-  "description": "Image workspace for DeepSeek Harness Desktop. Generate with Doubao CLI, local SD WebUI or a configured provider. Import images, reuse prompts and review screenshots.",
+  "description": "Image generation and prompt gallery for DeepSeek Harness Desktop. Use Doubao CLI or local Stable Diffusion, import images and review screenshots. DSH 图像工作台，支持豆包生图、作品管理和截图 OCR。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -47,7 +47,16 @@
     "dsh-plugin",
     "vision",
     "image-generation",
-    "skills"
+    "skills",
+    "deepseek",
+    "dsh",
+    "doubao-cli",
+    "stable-diffusion-webui",
+    "text-to-image",
+    "image-gallery",
+    "ocr",
+    "豆包",
+    "AI生图"
   ],
   "license": "MIT",
   "dsh": {
