@@ -1,59 +1,55 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/readme-hero.png" alt="dsh-media-skills: image generation and review for DeepSeek Harness" width="100%">
+<a href="#paper-boat-prompts"><img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/lotus-lake.webp" alt="A red paper boat on a moonlit lotus lake with two koi. Jump to the prompts." width="100%"></a>
 
-# dsh-media-skills
+# DSH Media Skills
 
-**An image workspace for DeepSeek Harness.**<br>
-Generate images, revisit your work, and ask your agent to review a screenshot.
+**Generate images in DeepSeek Harness Desktop. Keep each prompt with its picture.**
 
-[简体中文](https://github.com/MJorgin/dsh-media-skills/blob/main/docs/lang/README_ZH.md) · [Quick start](#quick-start) · [Image review](#image-review) · [Privacy](#privacy--providers) · [Troubleshooting](#troubleshooting)
+[**中文指南**](docs/lang/README_ZH.md) · 豆包 CLI 生图、本地 Stable Diffusion、作品管理与截图审查
 
-[![npm](https://img.shields.io/npm/v/dsh-media-skills?label=npm)](https://www.npmjs.com/package/dsh-media-skills)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/dsh-media-skills?logo=npm&label=npm&color=007e83)](https://www.npmjs.com/package/dsh-media-skills) [![CI](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-536477)](LICENSE)
+
+[Install](#install) · [Doubao CLI](#doubao-cli) · [SD WebUI](#local-stable-diffusion) · [Prompts](#paper-boat-prompts) · [Review](#screenshot-review)
 
 </div>
 
-## One plugin, three ways to work
+## Install
 
-| Task | Where to start |
-| --- | --- |
-| Generate | **Images → Choose model** in the bottom bar. Select Doubao CLI, SD WebUI or a configured provider. |
-| Import and reuse | **+** adds a local file. **My images** holds the 60 most recent entries. |
-| Review an image | Ask for [vision-review](skills/vision-review/SKILL.md) or use a chat model with image input. |
+In **DeepSeek Harness Desktop 0.2.1+**, open **Plugins → Add plugin**, choose the official npm registry and enter the package name.
 
-## Quick start
+```text
+dsh-media-skills
+```
 
-1. In DeepSeek Harness Desktop (0.2.1+), open **Plugins → Add plugin** and select the official npm registry.
-2. Enter **`dsh-media-skills`** and click **Install**. Doubao CLI and local SD WebUI require **0.8.0 or later**.
-3. Under **Installed plugins**, turn on **dsh-media-skills**. Open **Images** in the sidebar. Restart the app if the entry has not appeared.
+Click **Install**, then **turn on the switch** beside the plugin under **Installed plugins**. Open **Images** in the sidebar. You can browse the six bundled examples and import local images without an API key.
 
-If the `dsh` command is available, you can also install or update from npm in a terminal. Launch the desktop app once to initialize its profile and quit it completely before running this command. Then reopen the app.
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/workspace-en.webp" alt="DeepSeek Harness with Images open, six inspiration cards and the Doubao CLI picker beside the prompt" width="100%">
+
+<details>
+<summary>Terminal installation, updates and version checks</summary>
+
+Launch Desktop once to initialize the profile, then fully quit the app. If the `dsh` command is available, run the following and reopen Desktop.
 
 ```sh
 dsh plugin --profile desktop add dsh-media-skills@latest
 ```
 
-Check the version in **Plugins**. Some DSH builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new release, even with `@latest`. If an older version appears, retry after that window. To install this specific release immediately, enter `dsh-media-skills@0.8.0` in **Add plugin**. Pinning a version can create a release-age exception for that version.
+Doubao CLI and local SD WebUI require **0.8.0+**. Some builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new version, even with `@latest`. Check the installed version in Plugins. You can wait, or enter `dsh-media-skills@0.8.0` in Add plugin for this specific release. Pinning it may exempt that version from the waiting period.
 
-You can browse examples and import images immediately. Generating requires a provider. The plugin does not install Doubao CLI or download model weights. Each user signs in with their own account.
+If Images is missing, check the switch and restart Desktop. See [older host compatibility](docs/DESKTOP_0.2.md).
 
-1. Open **Images** in the sidebar. Click **Choose model** or the current model name next to the send arrow.
-2. Select **Doubao CLI**, or open **Image settings → Doubao CLI → Select**. For setup, see below.
-3. Enter a description or open an **Inspiration** example and choose **Use prompt**. Select an aspect ratio and press **⌘/Ctrl + Enter** or the blue arrow. Enter alone inserts a line break.
-4. **My images** shows the pending job and then the result. Open an image to copy the prompt, reuse settings, download or delete it. Use ←/→ to browse and Esc to close.
+</details>
 
-<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/screenshots/panel-works.png" alt="My images with Doubao CLI selected in the model menu" width="100%">
+## Make your first image
 
-## The Images page
+Choose a provider from the **model menu next to the blue arrow**. Open an Inspiration card and click **Use prompt**, or write your own. Pick an aspect ratio and press **⌘/Ctrl + Enter**. Enter alone adds a line break.
 
-<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/screenshots/panel-generate.png" alt="Inspiration with six bundled examples and a bottom prompt bar" width="100%">
-
-Screenshots use the [bundled examples](examples/README.md). Your own gallery is separate. **+** copies a PNG, JPEG or WebP file up to 20 MiB into your workspace. You can add a prompt. Importing never sends the file to a generation service.
+**My images** shows the job in progress and puts the result first. Open it to copy the prompt, reuse settings or download the file. Use **← →** to browse and **Esc** to close.
 
 ### Doubao CLI
 
-Install the [official npm package](https://www.npmjs.com/package/@bytedance/doubao-cli) and sign in once in a terminal.
+Use your existing Doubao account on macOS or Linux. The [official CLI](https://www.npmjs.com/package/@bytedance/doubao-cli) needs its own sign-in. No separate API key is required. Account limits and charges still apply.
 
 ```sh
 npm install -g @bytedance/doubao-cli
@@ -61,56 +57,96 @@ doubao login
 doubao auth status --verify
 ```
 
-On macOS and Linux, the panel checks for the npm launcher and Node in `~/.local/bin`, `~/.npm-global/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`. Refresh Image settings after installation. The desktop app login and the CLI login can differ.
+Open **Image settings → Refresh**, then select **Doubao CLI**. The plugin sends the prompt and requested aspect ratio to Doubao and saves one original image in the workspace. Doubao chooses the final pixel dimensions.
 
-The prompt goes to Doubao under the local CLI account. No separate API key is needed. Access and prices depend on that account. Aspect ratio is a request, and Doubao chooses the final dimensions. The plugin uses a fresh temporary directory and `ask_always`, passes the description on stdin and never answers approval prompts. The CLI is a general-purpose agent. Use trusted prompts. The plugin downloads only a single HTTPS image from allowlisted Doubao CDN hosts, checking redirects. A missing link or unexpected host stops the job.
+<details>
+<summary>Show the model picker and CLI troubleshooting</summary>
 
-### Other ways to generate
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/picker-en.webp" alt="Model menu showing Doubao CLI selected and SD WebUI right below it" width="100%">
 
-| Choice | Setup and cost |
+The plugin looks for both the npm launcher and Node in the same directory under `~/.local/bin`, `~/.npm-global/bin`, `/opt/homebrew/bin`, `/usr/local/bin` or `/usr/bin`. Check the CLI sign-in separately from the Doubao desktop app.
+
+The CLI is a general-purpose agent. Use trusted prompts. Each run starts in a temporary directory with `ask_always` and no automatic approvals. The plugin checks the HTTPS image host at each redirect and stops if a link is missing or unexpected.
+
+</details>
+
+### Local Stable Diffusion
+
+Start a trusted [AUTOMATIC1111 Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API) with a model and `--api`, then choose **SD WebUI**. DSH sends requests to `127.0.0.1:7860/sdapi/v1/txt2img`. You supply the model and compute. This route has no cloud API fee.
+
+<details>
+<summary>Cloudflare Workers AI, SiliconFlow, SenseNova and custom providers</summary>
+
+| Provider | Setup |
 | --- | --- |
-| **SD WebUI** | Run a trusted [local WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API) with a model and `--api`. The plugin posts only to `127.0.0.1:7860/sdapi/v1/txt2img`. No cloud API fee for local inference. Model downloads, hardware and electricity are your responsibility. |
-| **Cloudflare Workers AI** | Under **Image settings → Add a custom provider**, use the full [Flux Schnell endpoint](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/) with your account ID and a scoped API token. The [Free plan](https://developers.cloudflare.com/workers-ai/platform/pricing/) has a daily allocation. Paid plans can incur overages. |
-| **SenseNova, SiliconFlow or a custom endpoint** | Set up your own credentials. The [generation script](skills/media-tools/scripts/generate.py) handles these providers. Compatible models expose canvas sizes up to 4K. |
-| **Pollinations** | The legacy endpoint remains selectable. [Anonymous requests may only serve cached images](https://github.com/pollinations/pollinations/blob/main/.claude/skills/pollinations-api/SKILL.md). |
+| Cloudflare Workers AI | In **Image settings → Add a custom provider**, enter the full [Flux Schnell endpoint](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/) with your account ID and a scoped token. The [Free plan](https://developers.cloudflare.com/workers-ai/platform/pricing/) has a daily allocation. Paid plans may charge for overages. |
+| SenseNova, SiliconFlow | Add your own key in Image settings. Available models and sizes depend on the provider. |
+| OpenAI-compatible image API | Use a trusted custom endpoint and model ID. See the [generation skill](skills/media-tools/SKILL.md) for the Python workflow. |
+| Pollinations | The legacy endpoint may [serve only cached images](https://github.com/pollinations/pollinations/blob/main/.claude/skills/pollinations-api/SKILL.md) to anonymous callers. |
 
-The panel remembers your selection and never retries on another provider. Check account limits before generating. If a job times out, check the provider's history before retrying.
+</details>
 
-## Image review
+The panel remembers your choice. If a request fails, it will not switch providers. Check the provider’s history after a timeout to avoid submitting the job twice.
 
-Ask the agent to use `vision-review` to describe a local image, inspect a UI screenshot, or produce structured observations. The script supports configured vision providers and a fallback chain; see [vision-review/SKILL.md](skills/vision-review/SKILL.md).
+## Paper boat prompts
 
-Native chat attachments are a separate DSH feature: the **currently selected model must accept image input**. If a text-only model rejects an attachment, switch to an image-capable model or use a local file path with a configured vision-review provider. Installing this plugin does not turn a text-only model into a vision model.
+**Try prompt reuse without generating anything.** Save the [rainy street image](https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/shanghai-rain.webp). Click **+** in Images, choose that file and paste the prompt below when importing. Open it in **My images** and click **Use prompt**. Change the setting from Shanghai to your street.
 
-## Privacy & providers
+```text
+Rain over Shanghai. A red paper boat in a puddle of neon.
+A water-level view, shallow focus, 35 mm film grain.
+```
 
-- Preset keys are stored in `~/.dsh/secrets/media-tools.env`. Custom endpoints and their keys use `~/.dsh/media-desk.json`. These are local plaintext files with mode `600` requested. Keep them out of version control.
-- Only use endpoints you trust. Re-enter the key when changing a custom address. Image review sends the file to your configured vision provider.
-- Files live in `uploads/media` in the workspace. The panel keeps recent entries and prompts in local storage. Confirmed deletion removes the workspace file and its entry. An imported file's original is untouched.
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/detail-en.webp" alt="Imported red paper boat photograph in My images with its saved prompt, Use prompt and Copy prompt actions" width="100%">
 
-Details: [generation skill](skills/media-tools/SKILL.md) · [vision setup](docs/SETUP_VISION_EN.md) · [ModLens coexistence](docs/COMPARE_MODLENS.md).
+<details>
+<summary>Try the cover illustration in a woodcut style</summary>
 
-## Troubleshooting
+```text
+A red origami boat on a turquoise lotus lake at dusk.
+Two golden koi circle beneath it. A full moon rises over misty karst hills.
+Indigo and vermilion woodblock print, visible paper fibres, wide composition.
+```
 
-- **No Images page:** the page requires Desktop 0.2.1+ and a restart after installation. The skills can be used separately on supported older hosts; see [compatibility notes](docs/DESKTOP_0.2.md).
-- **Generation fails:** check the selected provider, network, account balance and rate limits. The panel reports common HTTP errors where available.
-- **An image attachment is rejected:** verify the current chat model supports image input, or use the file-path review workflow with a configured vision provider.
-- **Need a diagnostic for image review:** run `python3 skills/vision-review/scripts/vision.py --doctor` from the repository. Some checks may contact configured providers.
+[Open the wide cover](https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/lotus-lake.webp) · [Six more prompts and a vision test card](examples/README.md)
 
-## Languages
+</details>
 
-**English** · [简体中文](docs/lang/README_ZH.md) · [繁體中文](docs/lang/README_ZH_TW.md) · [日本語](docs/lang/README_JA.md) · [한국어](docs/lang/README_KO.md) · [Español](docs/lang/README_ES.md) · [Deutsch](docs/lang/README_DE.md) · [Português](docs/lang/README_PT.md) · [Русский](docs/lang/README_RU.md)
+The two paper boat images were created with OpenAI image generation and imported into DSH for this guide. The prompts are short variations to try. The [six Inspiration images](examples/README.md) were generated with SiliconFlow Kolors.
 
-English and Simplified Chinese describe the current Images page. Other translations are retained for reference and may describe earlier versions.
+## Screenshot review
 
-## Development
+Configure a [vision provider](docs/SETUP_VISION_EN.md). From a checkout of this repository, try this request with the included test card.
 
-Requires Node.js 22.19+ and Python 3.9+; image review uses Pillow. Run the repository checks with:
+> Use vision-review on `examples/vision-test-card.png`. Read the four bar values and the two button labels. Flag anything you cannot read.
+
+[Check your result](examples/README.md) · [OCR and structured output](skills/vision-review/SKILL.md) · [Using ModLens alongside DSH](docs/COMPARE_MODLENS.md)
+
+Native chat attachments require a model with image input. For diagnostics, run `python3 skills/vision-review/scripts/vision.py --doctor` from the repository. Some checks contact configured providers.
+
+## Privacy and storage
+
+- **Local imports** copy PNG, JPEG or WebP files up to 20 MiB into `uploads/media` in the workspace. Importing does not contact a generation provider. The gallery keeps the latest 60 entries in local storage. Deleting an entry removes the workspace copy and leaves the source file alone.
+- **Remote processing** sends prompts to your chosen generator or images to your configured vision provider. Review sensitive material before sending.
+- **Credentials** are stored locally in plaintext in `~/.dsh/secrets/media-tools.env` for presets and `~/.dsh/media-desk.json` for custom endpoints. The plugin requests mode `600`. Keep both files private. A changed endpoint requires re-entering the key.
+
+## Contribute
+
+If the workspace helps you, **star the repository** so you can find it again. [Report an issue or suggest a provider](https://github.com/MJorgin/dsh-media-skills/issues). Include the DSH and plugin versions, and remove keys and private images.
+
+<details>
+<summary>Run the checks locally</summary>
+
+Use Node.js 22.19+ and Python 3.9+. Image review also uses Pillow. Run the last two commands with Chrome installed to exercise the panel using local fixtures. No live image generation is needed.
 
 ```sh
 npm test
+npm ci --prefix tests/browser
+npm test --prefix tests/browser
 ```
 
-To exercise the panel with local fixtures and an installed copy of Chrome, run `npm ci --prefix tests/browser` and `npm test --prefix tests/browser`. Real generation is disabled in that test. Screenshots are written to a temporary folder.
+</details>
 
-The package includes `client.js`, `index.js`, `desktop.js`, the bundle manifest, six examples and both skills. [Examples](examples/README.md) · [Issues](https://github.com/MJorgin/dsh-media-skills/issues) · [MIT license](LICENSE)
+**English** · [简体中文](docs/lang/README_ZH.md) · [繁體中文](docs/lang/README_ZH_TW.md) · [日本語](docs/lang/README_JA.md) · [한국어](docs/lang/README_KO.md) · [Español](docs/lang/README_ES.md) · [Deutsch](docs/lang/README_DE.md) · [Português](docs/lang/README_PT.md) · [Русский](docs/lang/README_RU.md)
+
+English and Simplified Chinese cover the current release. Other translations may describe earlier versions. [MIT license](LICENSE)
