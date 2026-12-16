@@ -21,13 +21,19 @@
 
 ## 快速开始
 
-下图对应 GitHub 版本。npm 已发布版本可能稍旧。要使用仓库里的新版，请安装到桌面端 profile，随后重启 DeepSeek Harness Desktop（0.2.1+）。
+1. 在 DeepSeek Harness Desktop（0.2.1+）打开 **插件 → 添加插件**，选择 **npm 官方源**。
+2. 输入 **`dsh-media-skills`**，点击 **安装**。豆包 CLI 和本地 SD WebUI 入口需要插件 **0.8.0 或更高版本**。
+3. 在 **已安装插件** 中打开 **dsh-media-skills** 右侧的开关。侧边栏会出现 **图像**，如果还没出现，再重启应用。
+
+如果终端已能运行 `dsh`，也可以从 npm 安装或更新。请先打开一次桌面应用来初始化配置，然后完全退出应用，执行下面的命令后重新打开。
 
 ```sh
-dsh plugin --profile desktop add github:MJorgin/dsh-media-skills
+dsh plugin --profile desktop add dsh-media-skills@latest
 ```
 
-如果需要已发布版本，在 **插件 → 添加插件** 中输入 `dsh-media-skills`。
+在 **插件** 中核对版本。部分 DSH 版本使用 [pnpm 11](https://pnpm.io/blog/releases/11.0)，默认会等新版本发布满 24 小时再自动选用，指定 `@latest` 也可能装到旧版。可以等满 24 小时再更新。如果需要立即安装这一版，在 **添加插件** 中输入 `dsh-media-skills@0.8.0`。指定版本可能让 pnpm 对该版本单独豁免等待期。
+
+装好即可浏览灵感、导入图片。生图需要单独选择并配置服务。插件不会自动安装豆包 CLI 或下载模型，使用豆包的用户需要登录自己的账号。
 
 1. 从侧边栏打开 **图像**，点底部发送箭头旁的 **选择模型** 或当前模型名。
 2. 选 **豆包 CLI**。也可以从右上角 **生图设置 → 豆包 CLI → 选用** 切换。首次使用先按下文登录。

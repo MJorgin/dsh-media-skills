@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="docs/readme-hero.png" alt="dsh-media-skills: image generation and review for DeepSeek Harness" width="100%">
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/readme-hero.png" alt="dsh-media-skills: image generation and review for DeepSeek Harness" width="100%">
 
 # dsh-media-skills
 
 **An image workspace for DeepSeek Harness.**<br>
 Generate images, revisit your work, and ask your agent to review a screenshot.
 
-[简体中文](docs/lang/README_ZH.md) · [Quick start](#quick-start) · [Image review](#image-review) · [Privacy](#privacy--providers) · [Troubleshooting](#troubleshooting)
+[简体中文](https://github.com/MJorgin/dsh-media-skills/blob/main/docs/lang/README_ZH.md) · [Quick start](#quick-start) · [Image review](#image-review) · [Privacy](#privacy--providers) · [Troubleshooting](#troubleshooting)
 
 [![npm](https://img.shields.io/npm/v/dsh-media-skills?label=npm)](https://www.npmjs.com/package/dsh-media-skills)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -24,24 +24,30 @@ Generate images, revisit your work, and ask your agent to review a screenshot.
 
 ## Quick start
 
-The screenshots show the GitHub version. The npm release may be older. Install the GitHub version into the desktop profile and restart DeepSeek Harness Desktop (0.2.1+).
+1. In DeepSeek Harness Desktop (0.2.1+), open **Plugins → Add plugin** and select the official npm registry.
+2. Enter **`dsh-media-skills`** and click **Install**. Doubao CLI and local SD WebUI require **0.8.0 or later**.
+3. Under **Installed plugins**, turn on **dsh-media-skills**. Open **Images** in the sidebar. Restart the app if the entry has not appeared.
+
+If the `dsh` command is available, you can also install or update from npm in a terminal. Launch the desktop app once to initialize its profile and quit it completely before running this command. Then reopen the app.
 
 ```sh
-dsh plugin --profile desktop add github:MJorgin/dsh-media-skills
+dsh plugin --profile desktop add dsh-media-skills@latest
 ```
 
-For a published release, use **Plugins → Add plugin** and enter `dsh-media-skills`.
+Check the version in **Plugins**. Some DSH builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new release, even with `@latest`. If an older version appears, retry after that window. To install this specific release immediately, enter `dsh-media-skills@0.8.0` in **Add plugin**. Pinning a version can create a release-age exception for that version.
+
+You can browse examples and import images immediately. Generating requires a provider. The plugin does not install Doubao CLI or download model weights. Each user signs in with their own account.
 
 1. Open **Images** in the sidebar. Click **Choose model** or the current model name next to the send arrow.
 2. Select **Doubao CLI**, or open **Image settings → Doubao CLI → Select**. For setup, see below.
 3. Enter a description or open an **Inspiration** example and choose **Use prompt**. Select an aspect ratio and press **⌘/Ctrl + Enter** or the blue arrow. Enter alone inserts a line break.
 4. **My images** shows the pending job and then the result. Open an image to copy the prompt, reuse settings, download or delete it. Use ←/→ to browse and Esc to close.
 
-<img src="docs/screenshots/panel-works.png" alt="My images with Doubao CLI selected in the model menu" width="100%">
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/screenshots/panel-works.png" alt="My images with Doubao CLI selected in the model menu" width="100%">
 
 ## The Images page
 
-<img src="docs/screenshots/panel-generate.png" alt="Inspiration with six bundled examples and a bottom prompt bar" width="100%">
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/screenshots/panel-generate.png" alt="Inspiration with six bundled examples and a bottom prompt bar" width="100%">
 
 Screenshots use the [bundled examples](examples/README.md). Your own gallery is separate. **+** copies a PNG, JPEG or WebP file up to 20 MiB into your workspace. You can add a prompt. Importing never sends the file to a generation service.
 
