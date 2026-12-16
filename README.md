@@ -24,7 +24,9 @@ Generate images, revisit your work, and ask your agent to review a screenshot.
 
 ## Quick start
 
-In DeepSeek Harness Desktop (0.2.1+), open **Plugins → Add plugin**, enter **`dsh-media-skills`** and restart the app after installation. For Doubao CLI and local SD WebUI, use version **0.8.0 or later**.
+1. In DeepSeek Harness Desktop (0.2.1+), open **Plugins → Add plugin** and select the official npm registry.
+2. Enter **`dsh-media-skills`** and click **Install**. Doubao CLI and local SD WebUI require **0.8.0 or later**.
+3. Under **Installed plugins**, turn on **dsh-media-skills**. Open **Images** in the sidebar. Restart the app if the entry has not appeared.
 
 If the `dsh` command is available, you can also install or update from npm in a terminal. Launch the desktop app once to initialize its profile and quit it completely before running this command. Then reopen the app.
 
@@ -32,7 +34,7 @@ If the `dsh` command is available, you can also install or update from npm in a 
 dsh plugin --profile desktop add dsh-media-skills@latest
 ```
 
-Check the installed version in **Plugins**. Some DSH builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new release. If you still see the previous version, retry the update after that window. You can leave the security settings in place.
+Check the version in **Plugins**. Some DSH builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new release, even with `@latest`. If an older version appears, retry after that window. To install this specific release immediately, enter `dsh-media-skills@0.8.0` in **Add plugin**. Pinning a version can create a release-age exception for that version.
 
 You can browse examples and import images immediately. Generating requires a provider. The plugin does not install Doubao CLI or download model weights. Each user signs in with their own account.
 
