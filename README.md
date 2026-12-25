@@ -16,6 +16,8 @@
 
 ## Install
 
+**Host compatibility**  ·  0.8.1 keeps both Skills available through the DSH 0.1.6 provider API. For the full Images workspace, use DSH Desktop 0.2.1 through 0.3.x, including prereleases.
+
 In **DeepSeek Harness Desktop 0.2.1+**, open **Plugins → Add plugin**, choose the official npm registry and enter the package name.
 
 ```text
