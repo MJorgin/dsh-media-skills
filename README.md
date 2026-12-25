@@ -16,32 +16,40 @@
 
 ## Install
 
-**Host compatibility**  ·  0.8.1 keeps both Skills available through the DSH 0.1.6 provider API. For the full Images workspace, use DSH Desktop 0.2.1 through 0.3.x, including prereleases.
-
-In **DeepSeek Harness Desktop 0.2.1+**, open **Plugins → Add plugin**, choose the official npm registry and enter the package name.
+In DSH, open **Plugins → Installed → Add plugin**. Paste the package name below and click **Install**. Leave out `npm install`.
 
 ```text
 dsh-media-skills
 ```
 
-Click **Install**, then **turn on the switch** beside the plugin under **Installed plugins**. Open **Images** in the sidebar. You can browse the six bundled examples and import local images without an API key.
+Check the version under **Installed**, make sure the plugin is enabled and restart DSH if prompted. Open **Images** in the sidebar. Browse six examples, import images and reuse prompts without an API key.
 
-<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/workspace-en.webp" alt="DeepSeek Harness with Images open, six inspiration cards and the Doubao CLI picker beside the prompt" width="100%">
+**Specific version**  ·  To install 0.8.1, enter `dsh-media-skills@0.8.1` in **Add plugin**. Within 24 hours of a release, DSH builds using [pnpm 11](https://pnpm.io/blog/releases/11.0) may select an older version even with `@latest`. If the mirror cannot find that version, switch **Registry** to **Official npm registry** and try again.
+
+**Compatibility**  ·  For the full Images workspace, use DSH Desktop 0.2.1 through 0.3.x, including prereleases. Both Skills can register on older hosts starting with DSH 0.1.6-alpha.1.
 
 <details>
-<summary>Terminal installation, updates and version checks</summary>
+<summary>Update an existing installation, use the terminal or install from GitHub</summary>
 
-Launch Desktop once to initialize the profile, then fully quit the app. If the `dsh` command is available, run the following and reopen Desktop.
+**Update in Desktop**  ·  Check your version under **Installed**. If DSH requires removing a third-party plugin before reinstalling, back up important data before following the prompt.
+
+**Install or update to 0.8.1 in a terminal**  ·  If the `dsh` command is available, launch Desktop once to initialize its profile, then quit the app completely. Run the command below, reopen DSH and check the version.
 
 ```sh
-dsh plugin --profile desktop add dsh-media-skills@latest
+dsh plugin --profile desktop add dsh-media-skills@0.8.1
 ```
 
-Doubao CLI and local SD WebUI require **0.8.0+**. Some builds use [pnpm 11](https://pnpm.io/blog/releases/11.0), which normally waits 24 hours before selecting a new version, even with `@latest`. Check the installed version in Plugins. You can wait, or enter `dsh-media-skills@0.8.0` in Add plugin for this specific release. Pinning it may exempt that version from the waiting period.
+**Install from GitHub**  ·  Paste this repository URL into **Add plugin** to install from source. The default branch may include unreleased changes.
 
-If Images is missing, check the switch and restart Desktop. See [older host compatibility](docs/DESKTOP_0.2.md).
+```text
+https://github.com/MJorgin/dsh-media-skills
+```
+
+Doubao CLI and local SD WebUI require plugin version 0.8.0 or later. See [older host compatibility](docs/DESKTOP_0.2.md).
 
 </details>
+
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/workspace-en.webp" alt="DeepSeek Harness with Images open, six inspiration cards and the Doubao CLI picker beside the prompt" width="100%">
 
 ## Make your first image
 
@@ -88,7 +96,7 @@ Start a trusted [AUTOMATIC1111 Stable Diffusion WebUI](https://github.com/AUTOMA
 
 </details>
 
-The panel remembers your choice. If a request fails, it will not switch providers. Check the provider’s history after a timeout to avoid submitting the job twice.
+The Images panel remembers your choice. If image generation fails, it will not switch providers. Check the provider’s history after a timeout to avoid submitting the job twice.
 
 ## Paper boat prompts
 
@@ -118,7 +126,9 @@ The two paper boat images were created with OpenAI image generation and imported
 
 ## Screenshot review
 
-Configure a [vision provider](docs/SETUP_VISION_EN.md). From a checkout of this repository, try this request with the included test card.
+Configure a [vision provider](docs/SETUP_VISION_EN.md) and check the screenshot for sensitive content. By default, `vision-review` tries fallback engines on failure, so more than one provider may receive the same image. To limit delivery to one engine, run `vision.py` with `--provider=NAME`, replacing `NAME` with the engine name.
+
+From a checkout of this repository, try this request with the included test card.
 
 > Use vision-review on `examples/vision-test-card.png`. Read the four bar values and the two button labels. Flag anything you cannot read.
 
