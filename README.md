@@ -10,42 +10,62 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-media-skills?logo=npm&label=npm&color=007e83)](https://www.npmjs.com/package/dsh-media-skills) [![CI](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-536477)](LICENSE)
 
-[Install](#install) · [Doubao CLI](#doubao-cli) · [SD WebUI](#local-stable-diffusion) · [Prompts](#paper-boat-prompts) · [Review](#screenshot-review)
+[**Install**](#install) · [Doubao CLI](#doubao-cli) · [SD WebUI](#local-stable-diffusion) · [Prompts](#paper-boat-prompts) · [Review](#screenshot-review)
 
 </div>
 
 ## Install
 
-In DSH, open **Plugins → Installed → Add plugin**. Paste the package name below and click **Install**. Leave out `npm install`.
+### Option 1 · Install by package name (recommended)
 
-```text
-dsh-media-skills
-```
+Open **Plugins** in the DSH sidebar and click **＋ Add plugin** at the top right. If the button is missing, switch to **Installed** first.
 
-Check the version under **Installed**, make sure the plugin is enabled and restart DSH if prompted. Open **Images** in the sidebar. Browse six examples, import images and reuse prompts without an API key.
+1. **Enter the package name.** Copy the line below and paste it into the input field. Leave out `npm install`.
 
-**Specific version**  ·  To install 0.8.1, enter `dsh-media-skills@0.8.1` in **Add plugin**. Within 24 hours of a release, DSH builds using [pnpm 11](https://pnpm.io/blog/releases/11.0) may select an older version even with `@latest`. If the mirror cannot find that version, switch **Registry** to **Official npm registry** and try again.
+   ```text
+   dsh-media-skills
+   ```
 
-**Compatibility**  ·  For the full Images workspace, use DSH Desktop 0.2.1 through 0.3.x, including prereleases. Both Skills can register on older hosts starting with DSH 0.1.6-alpha.1.
+2. **Choose a registry.** Select **Official npm registry** or **Mainland China mirror**.
+3. **Click Install.** Check the package name and source, then click **Install** at the bottom of the dialog.
 
-<details>
-<summary>Update an existing installation, use the terminal or install from GitHub</summary>
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/install-en.png" width="500" alt="DSH Add plugin dialog. 1. Enter dsh-media-skills. 2. Choose a registry. 3. Click Install.">
 
-**Update in Desktop**  ·  Check your version under **Installed**. If DSH requires removing a third-party plugin before reinstalling, back up important data before following the prompt.
+Select **Enable now** when prompted. Otherwise, turn on the plugin in the plugin list. Restart DSH if prompted. Open **Images** in the sidebar. You can browse six examples, import images and reuse prompts without an API key.
 
-**Install or update to 0.8.1 in a terminal**  ·  If the `dsh` command is available, launch Desktop once to initialize its profile, then quit the app completely. Run the command below, reopen DSH and check the version.
+### Option 2 · Use the plugin market
 
-```sh
-dsh plugin --profile desktop add dsh-media-skills@0.8.1
-```
+If you have **Plugin Market**, open **Discover** and search for `dsh-media-skills`. Check that the author is **MJorgin**, then select **Install → Confirm install** and enable the plugin. If Plugin Market is missing, use option 1.
 
-**Install from GitHub**  ·  Paste this repository URL into **Add plugin** to install from source. The default branch may include unreleased changes.
+### Option 3 · Install from GitHub
+
+Open **Plugins → Add plugin**, paste the repository URL below, click **Install** and enable the plugin. The main branch may include unreleased changes.
 
 ```text
 https://github.com/MJorgin/dsh-media-skills
 ```
 
-Doubao CLI and local SD WebUI require plugin version 0.8.0 or later. See [older host compatibility](docs/DESKTOP_0.2.md).
+<details>
+<summary>Compatibility, specific versions and troubleshooting</summary>
+
+**DSH versions**  ·  For the full Images workspace, use DSH Desktop 0.2.1 through 0.3.x, including prereleases. Both Skills can register on older hosts starting with DSH 0.1.6-alpha.1. Doubao CLI and local SD WebUI require plugin version 0.8.0 or later. See [older host compatibility](docs/DESKTOP_0.2.md).
+
+**Missing or older version**  ·  Check the installed version in the plugin list. A mirror may take time to sync. During the first 24 hours after a release, DSH builds using [pnpm 11](https://pnpm.io/blog/releases/11.0) may select an older version even with `@latest`. Try again later or switch to **Official npm registry** and enter `dsh-media-skills@0.8.1` in **Add plugin**. In the market's **Choose version** field, enter only `0.8.1`.
+
+[Release notes](https://github.com/MJorgin/dsh-media-skills/releases) · [npm package](https://www.npmjs.com/package/dsh-media-skills)
+
+</details>
+
+<details>
+<summary>Update an existing installation or use the terminal</summary>
+
+**Desktop**  ·  If DSH asks you to uninstall a third-party plugin before updating, back up important data first. Follow the prompt and reinstall using option 1.
+
+**Terminal**  ·  If the `dsh` command is available, open Desktop once to initialize its profile and quit the app completely. Run the command below to install or update to 0.8.1, then reopen DSH and check the version.
+
+```sh
+dsh plugin --profile desktop add dsh-media-skills@0.8.1
+```
 
 </details>
 
