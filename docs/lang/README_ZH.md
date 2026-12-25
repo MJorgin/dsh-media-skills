@@ -14,32 +14,40 @@
 
 ## 安装
 
-**兼容性**　0.8.1 保留 DSH 0.1.6 起的两项 Skill 注册接口。完整图像工作台建议使用 DSH Desktop 0.2.1 至 0.3.x，包含这些版本的预发布版。
-
-打开 **DeepSeek Harness Desktop 0.2.1+ → 插件 → 添加插件**，选择 **npm 官方源**，粘贴包名。
+打开 DSH 的 **插件 → 已安装 → 添加插件**，在输入框中粘贴下面的包名，点 **安装**。只填包名，无需输入 `npm install`。
 
 ```text
 dsh-media-skills
 ```
 
-点击 **安装**，再到 **已安装插件** 里打开右侧开关。侧边栏就会出现 **图像**。不用填 API Key，也能浏览 6 张灵感图、导入本地图片和复用提示词。
+在 **已安装** 中核对版本，打开插件开关。若有提示，重启 DSH。打开侧栏的 **图像**。浏览 6 张灵感图、导入图片和复用提示词都无需 API Key。
 
-<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/workspace-zh.webp" alt="DSH 图像工作台实拍，左侧是图像入口，中央是灵感画廊，底部可选择豆包 CLI 和画幅" width="100%">
+**指定版本**　要安装 0.8.1，可在同一输入框中填 `dsh-media-skills@0.8.1`。新版本发布后 24 小时内，部分使用 [pnpm 11](https://pnpm.io/blog/releases/11.0) 的 DSH 版本即使指定 `@latest` 也可能装到上一版。镜像源查不到指定版本时，将 **安装源** 切到 **npm 官方源** 再试。
+
+**兼容性**　完整图像工作台建议使用 DSH Desktop 0.2.1 至 0.3.x，包含预发布版。两项 Skill 从 DSH 0.1.6-alpha.1 起即可注册。
 
 <details>
-<summary>用命令行安装、更新和检查版本</summary>
+<summary>更新已有插件、使用终端或从 GitHub 安装</summary>
 
-先打开一次桌面应用来初始化配置，然后完全退出。如果终端可以运行 `dsh`，执行下面的命令后重新打开应用。
+**桌面端更新**　先在 **已安装** 中检查版本。若 DSH 提示第三方插件需卸载重装，请先备份重要数据，再按提示操作。
+
+**用终端安装或更新至 0.8.1**　如果终端能运行 `dsh`，先打开一次桌面应用以初始化配置，再完全退出应用。执行以下命令后重新打开 DSH，核对版本。
 
 ```sh
-dsh plugin --profile desktop add dsh-media-skills@latest
+dsh plugin --profile desktop add dsh-media-skills@0.8.1
 ```
 
-豆包 CLI 和本地 SD WebUI 需要 **0.8.0 或更高版本**。部分 DSH 版本使用 [pnpm 11](https://pnpm.io/blog/releases/11.0)，默认会等新版本发布满 24 小时再自动选用。指定 `@latest` 也可能装到旧版。可以等满 24 小时再更新，或在添加插件时输入 `dsh-media-skills@0.8.0`。指定版本可能让 pnpm 对该版本单独豁免等待期。
+**从 GitHub 安装**　在 **添加插件** 中粘贴下方仓库地址即可安装源码版。主分支可能包含尚未发布的更改。
 
-如果还看不到「图像」，请确认已启用插件并重启桌面应用。另见[旧版兼容说明](../DESKTOP_0.2.md)。
+```text
+https://github.com/MJorgin/dsh-media-skills
+```
+
+豆包 CLI 和本地 SD WebUI 需要插件 0.8.0 或更高版本。另见[旧版兼容说明](../DESKTOP_0.2.md)。
 
 </details>
+
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/workspace-zh.webp" alt="DSH 图像工作台实拍，左侧是图像入口，中央是灵感画廊，底部可选择豆包 CLI 和画幅" width="100%">
 
 ## 生成第一张图
 
@@ -86,7 +94,7 @@ doubao auth status --verify
 
 </details>
 
-面板会记住选择，失败时不会自动换用其他服务商。超时后先查看服务商的生成记录，避免重复提交。
+图像面板会记住选择，生图失败时不会自动换用其他服务商。超时后先查看服务商的生成记录，避免重复提交。
 
 ## 纸船提示词
 
@@ -116,7 +124,9 @@ doubao auth status --verify
 
 ## 截图审查
 
-配置[视觉服务商](../SETUP_VISION.md)，把图片路径和想检查的内容告诉智能体。在仓库目录里，可以直接试这条指令。
+配置[视觉服务商](../SETUP_VISION.md)后，先检查图片里有没有敏感信息。`vision-review` 读图失败时默认会依次尝试备用引擎，同一张图可能发给多家服务商。要限定一家，运行 `vision.py` 时加上 `--provider=NAME`，把 `NAME` 换成引擎名。
+
+在仓库目录里，可以直接试这条指令。
 
 > 用 vision-review 检查 examples/vision-test-card.png，读出四根柱子的数值和两个按钮的文字。看不清的地方请标出来。
 
