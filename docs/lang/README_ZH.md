@@ -8,42 +8,62 @@
 
 [![npm 版本](https://img.shields.io/npm/v/dsh-media-skills?logo=npm&label=npm&color=007e83)](https://www.npmjs.com/package/dsh-media-skills) [![自动检查](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MJorgin/dsh-media-skills/actions/workflows/ci.yml) [![MIT 许可证](https://img.shields.io/badge/license-MIT-536477)](../../LICENSE)
 
-[English](../../README.md) · [安装](#安装) · [豆包](#豆包-cli) · [本地](#本地-stable-diffusion) · [提示词](#纸船提示词) · [读图](#截图审查)
+[English](../../README.md) · [**安装教程**](#安装) · [豆包](#豆包-cli) · [本地](#本地-stable-diffusion) · [提示词](#纸船提示词) · [读图](#截图审查)
 
 </div>
 
 ## 安装
 
-打开 DSH 的 **插件 → 已安装 → 添加插件**，在输入框中粘贴下面的包名，点 **安装**。只填包名，无需输入 `npm install`。
+### 方法一 · 输入包名（推荐）
 
-```text
-dsh-media-skills
-```
+在 DSH 左栏打开 **插件**，点击右上角的 **＋ 添加插件**。如果看不到按钮，先切到 **已安装**。
 
-在 **已安装** 中核对版本，打开插件开关。若有提示，重启 DSH。打开侧栏的 **图像**。浏览 6 张灵感图、导入图片和复用提示词都无需 API Key。
+1. **填包名**　复制下面这一行，粘贴到输入框。无需输入 `npm install`。
 
-**指定版本**　要安装 0.8.1，可在同一输入框中填 `dsh-media-skills@0.8.1`。新版本发布后 24 小时内，部分使用 [pnpm 11](https://pnpm.io/blog/releases/11.0) 的 DSH 版本即使指定 `@latest` 也可能装到上一版。镜像源查不到指定版本时，将 **安装源** 切到 **npm 官方源** 再试。
+   ```text
+   dsh-media-skills
+   ```
 
-**兼容性**　完整图像工作台建议使用 DSH Desktop 0.2.1 至 0.3.x，包含预发布版。两项 Skill 从 DSH 0.1.6-alpha.1 起即可注册。
+2. **选安装源**　选择 **npm 官方源**，也可以用 **中国大陆镜像源**。
+3. **点安装**　确认包名和来源后，点击窗口底部的 **安装**。
 
-<details>
-<summary>更新已有插件、使用终端或从 GitHub 安装</summary>
+<img src="https://raw.githubusercontent.com/MJorgin/dsh-media-skills/main/docs/showcase/install-zh.png" width="500" alt="DSH 添加插件窗口。① 输入 dsh-media-skills，② 选择安装源，③ 点击安装。">
 
-**桌面端更新**　先在 **已安装** 中检查版本。若 DSH 提示第三方插件需卸载重装，请先备份重要数据，再按提示操作。
+安装完成后点 **立即启用**。如果没有这个按钮，在插件列表中打开对应的开关。按提示重启 DSH。从左栏打开 **图像**。浏览 6 张灵感图、导入图片和复用提示词都无需 API Key。
 
-**用终端安装或更新至 0.8.1**　如果终端能运行 `dsh`，先打开一次桌面应用以初始化配置，再完全退出应用。执行以下命令后重新打开 DSH，核对版本。
+### 方法二 · 从插件市场安装
 
-```sh
-dsh plugin --profile desktop add dsh-media-skills@0.8.1
-```
+如果已有 **插件市场**，在 **发现** 中搜索 `dsh-media-skills`。核对作者为 **MJorgin**，点击 **安装 → 确认安装**，完成后启用插件。没有市场入口时，直接用方法一。
 
-**从 GitHub 安装**　在 **添加插件** 中粘贴下方仓库地址即可安装源码版。主分支可能包含尚未发布的更改。
+### 方法三 · 从 GitHub 安装
+
+在 **插件 → 添加插件** 中粘贴以下仓库地址，点击 **安装**，完成后启用插件。主分支可能包含尚未发布的更改。
 
 ```text
 https://github.com/MJorgin/dsh-media-skills
 ```
 
-豆包 CLI 和本地 SD WebUI 需要插件 0.8.0 或更高版本。另见[旧版兼容说明](../DESKTOP_0.2.md)。
+<details>
+<summary>兼容版本、指定版本与常见问题</summary>
+
+**DSH 版本**　完整图像工作台建议使用 DSH Desktop 0.2.1 至 0.3.x，包含预发布版。两项 Skill 从 DSH 0.1.6-alpha.1 起即可注册。豆包 CLI 和本地 SD WebUI 需要插件 0.8.0 或更高版本。另见[旧版兼容说明](../DESKTOP_0.2.md)。
+
+**装到旧版或找不到指定版本**　先在插件列表核对版本。镜像同步可能有延迟，部分使用 [pnpm 11](https://pnpm.io/blog/releases/11.0) 的 DSH 版本在发布后 24 小时内也可能选用上一版，即使写了 `@latest`。可以稍后再试，或切换到 **npm 官方源**，在 **添加插件** 输入框填写 `dsh-media-skills@0.8.1`。如果用的是插件市场的 **指定版本** 栏，只填 `0.8.1`。
+
+[更新记录](https://github.com/MJorgin/dsh-media-skills/releases) · [npm 安装包](https://www.npmjs.com/package/dsh-media-skills)
+
+</details>
+
+<details>
+<summary>更新已有插件或使用终端安装</summary>
+
+**桌面端**　若 DSH 提示第三方插件需卸载重装，请先备份重要数据，再按提示卸载并用方法一安装。
+
+**终端**　如果终端能运行 `dsh`，先打开一次桌面应用初始化配置，再完全退出应用。执行下方命令安装或更新至 0.8.1，然后重新打开 DSH 核对版本。
+
+```sh
+dsh plugin --profile desktop add dsh-media-skills@0.8.1
+```
 
 </details>
 
