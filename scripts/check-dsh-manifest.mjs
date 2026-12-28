@@ -47,6 +47,13 @@ function parseFrontmatter(text, file) {
 }
 
 const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'))
+// Each supported prerelease tuple needs its own range. A later minor alone
+// would silently exclude older desktop builds from the plugin market.
+const hostRanges = new Set(pkg.engines?.dsh?.split(/\s*\|\|\s*/))
+for (const range of ['^0.1.6-alpha.1', '^0.1.7-0', '^0.2.0-0', '^0.2.1-0', '^0.2.2-0', '^0.2.3-0', '^0.3.0-0', '^0.4.0-rc.1']) {
+  if (!hostRanges.has(range)) note(`package.json engines.dsh is missing ${range}`)
+}
+
 const patchPath = pkg.dsh?.bundle?.patch
 if (!patchPath) note('package.json is missing dsh.bundle.patch')
 if (patchPath && !(await exists(patchPath))) note(`package.json points at missing ${patchPath}`)
