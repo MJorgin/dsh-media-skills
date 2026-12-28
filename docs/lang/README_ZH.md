@@ -48,7 +48,7 @@ https://github.com/MJorgin/dsh-media-skills
 
 **DSH 版本**　使用 DSH 0.4.x（从 0.4.0-rc.1 起）时，请安装插件 0.8.2 或更高版本。完整图像工作台仍支持 DSH Desktop 0.2.1 至 0.3.x。两项 Skill 从 DSH 0.1.6-alpha.1 起即可注册。豆包 CLI 和本地 SD WebUI 需要插件 0.8.0 或更高版本。另见[旧版兼容说明](../DESKTOP_0.2.md)。
 
-**装到旧版或找不到指定版本**　先在插件列表核对版本。镜像同步可能有延迟，部分使用 [pnpm 11](https://pnpm.io/blog/releases/11.0) 的 DSH 版本在发布后 24 小时内也可能选用上一版，即使写了 `@latest`。可以稍后再试，或切换到 **npm 官方源**，在 **添加插件** 输入框填写 `dsh-media-skills@0.8.2`。如果用的是插件市场的 **指定版本** 栏，只填 `0.8.2`。
+**装到旧版或找不到指定版本**　先在插件列表核对版本。镜像同步可能有延迟，部分使用 [pnpm 11](https://pnpm.io/blog/releases/11.0) 的 DSH 版本在发布后 24 小时内也可能选用上一版，即使写了 `@latest`。可以稍后再试，或切换到 **npm 官方源**，在 **添加插件** 输入框填写 `dsh-media-skills@0.8.3`。如果用的是插件市场的 **指定版本** 栏，只填 `0.8.3`。
 
 [更新记录](https://github.com/MJorgin/dsh-media-skills/releases) · [npm 安装包](https://www.npmjs.com/package/dsh-media-skills)
 
@@ -59,10 +59,10 @@ https://github.com/MJorgin/dsh-media-skills
 
 **桌面端**　若 DSH 提示第三方插件需卸载重装，请先备份重要数据，再按提示卸载并用方法一安装。
 
-**终端**　如果终端能运行 `dsh`，先打开一次桌面应用初始化配置，再完全退出应用。执行下方命令安装或更新至 0.8.2，然后重新打开 DSH 核对版本。
+**终端**　如果终端能运行 `dsh`，先打开一次桌面应用初始化配置，再完全退出应用。执行下方命令安装或更新至 0.8.3，然后重新打开 DSH 核对版本。
 
 ```sh
-dsh plugin --profile desktop add dsh-media-skills@0.8.2
+dsh plugin --profile desktop add dsh-media-skills@0.8.3
 ```
 
 </details>
