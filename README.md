@@ -50,7 +50,7 @@ https://github.com/MJorgin/dsh-media-skills
 
 **DSH versions**  ·  For DSH 0.4.x (starting with 0.4.0-rc.1), install plugin 0.8.2 or later. The full Images workspace also supports DSH Desktop 0.2.1 through 0.3.x. Both Skills can register on older hosts starting with DSH 0.1.6-alpha.1. Doubao CLI and local SD WebUI require plugin version 0.8.0 or later. See [older host compatibility](docs/DESKTOP_0.2.md).
 
-**Missing or older version**  ·  Check the installed version in the plugin list. A mirror may take time to sync. During the first 24 hours after a release, DSH builds using [pnpm 11](https://pnpm.io/blog/releases/11.0) may select an older version even with `@latest`. Try again later or switch to **Official npm registry** and enter `dsh-media-skills@0.8.2` in **Add plugin**. In the market's **Choose version** field, enter only `0.8.2`.
+**Missing or older version**  ·  Check the installed version in the plugin list. A mirror may take time to sync. During the first 24 hours after a release, DSH builds using [pnpm 11](https://pnpm.io/blog/releases/11.0) may select an older version even with `@latest`. Try again later or switch to **Official npm registry** and enter `dsh-media-skills@0.8.3` in **Add plugin**. In the market's **Choose version** field, enter only `0.8.3`.
 
 [Release notes](https://github.com/MJorgin/dsh-media-skills/releases) · [npm package](https://www.npmjs.com/package/dsh-media-skills)
 
@@ -61,10 +61,10 @@ https://github.com/MJorgin/dsh-media-skills
 
 **Desktop**  ·  If DSH asks you to uninstall a third-party plugin before updating, back up important data first. Follow the prompt and reinstall using option 1.
 
-**Terminal**  ·  If the `dsh` command is available, open Desktop once to initialize its profile and quit the app completely. Run the command below to install or update to 0.8.2, then reopen DSH and check the version.
+**Terminal**  ·  If the `dsh` command is available, open Desktop once to initialize its profile and quit the app completely. Run the command below to install or update to 0.8.3, then reopen DSH and check the version.
 
 ```sh
-dsh plugin --profile desktop add dsh-media-skills@0.8.2
+dsh plugin --profile desktop add dsh-media-skills@0.8.3
 ```
 
 </details>

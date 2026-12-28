@@ -54,6 +54,19 @@ for (const range of ['^0.1.6-alpha.1', '^0.1.7-0', '^0.2.0-0', '^0.2.1-0', '^0.2
   if (!hostRanges.has(range)) note(`package.json engines.dsh is missing ${range}`)
 }
 
+// DSH reads these resources before running any plugin code.
+const icon = './assets/icon-180.png'
+if (pkg.exports?.['./package.json'] !== './package.json') note('DSH needs access to the package manifest')
+if (pkg.icon !== icon || pkg.exports?.['./icon'] !== icon) note('DSH plugin icon path is missing or inconsistent')
+if (!pkg.files?.includes(icon.slice(2)) && !pkg.files?.includes('assets')) note('The npm package must include the plugin icon')
+if (await exists(icon)) {
+  const png = await readFile(path.join(ROOT, icon))
+  if (png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') note('Invalid PNG icon')
+  if (png.length > 256 * 1024) note('DSH limits plugin icons to 256 KiB')
+} else {
+  note('Missing plugin icon')
+}
+
 const patchPath = pkg.dsh?.bundle?.patch
 if (!patchPath) note('package.json is missing dsh.bundle.patch')
 if (patchPath && !(await exists(patchPath))) note(`package.json points at missing ${patchPath}`)
